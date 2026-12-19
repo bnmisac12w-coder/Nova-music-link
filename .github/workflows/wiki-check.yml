@@ -1,0 +1,26 @@
+name: Wiki kontrolü
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'version.json'
+      - 'wiki/**'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Değişiklik günlüğünde sürüm girişi var mı
+        run: |
+          VER=$(jq -r .versionName version.json)
+          echo "version.json sürümü: $VER"
+          if ! grep -qF "## $VER" wiki/pages/degisiklik-gunlugu.md; then
+            echo "::error::wiki/pages/degisiklik-gunlugu.md dosyasında '## $VER' başlığı yok. Önce wiki girişini ekle."
+            exit 1
+          fi
