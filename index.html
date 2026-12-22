@@ -1621,10 +1621,18 @@ document.getElementById('saveProfile').addEventListener('click', async function(
     this.disabled = true;
     message.textContent = 'Kaydediliyor…';
 
-    const { error } = await db
+    const fields = window.pendingAvatar ? { username, avatar_url: window.pendingAvatar } : { username };
+    let { data: saved, error } = await db
       .from('profiles')
-      .update(window.pendingAvatar ? { username, avatar_url: window.pendingAvatar } : { username })
-      .eq('id', session.user.id);
+      .update(fields)
+      .eq('id', session.user.id)
+      .select('id');
+    if (!error && (!saved || saved.length === 0)) {
+      const up = await db.from('profiles').upsert({ id: session.user.id, ...fields }).select('id');
+      error = up.error;
+      saved = up.data;
+      if (!error && (!saved || saved.length === 0)) error = { message: 'profil kaydı güncellenemedi (izin yok)' };
+    }
 
     this.disabled = false;
 
