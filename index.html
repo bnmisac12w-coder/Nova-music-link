@@ -324,6 +324,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
     <div class="srow col"><div><b>Uyku zamanlayıcı</b><small id="slLeft">Kapalı</small></div><div class="chips" id="chSleep"></div></div>
   </div>
   <div class="card"><div class="srow col" style="padding:0;border:0"><div><b style="color:var(--tx);font-size:16px">Favoriler</b><small>Bu cihazdaki tüm favorileri siler</small></div></div><div style="margin-top:14px"><button class="danger" id="clrFav">Favorileri temizle</button></div></div>
+  <div class="card" id="supAdmin" style="display:none"><b style="color:var(--tx);font-size:16px">Destek talepleri <small style="color:var(--mut);font-weight:400">(sadece admin)</small></b><button class="btn" id="supRefresh" style="margin-top:10px">Yenile</button><div id="supList" style="margin-top:6px"></div></div>
   <div class="card" id="supportCard"><b style="color:var(--tx);font-size:16px">Destek</b><small style="display:block;margin:4px 0 8px">Sık sorulanlar. Cevap yoksa bize yaz.</small><div class="faq"><details><summary>Uygulama "İnternete bağlan" ekranı gösteriyor</summary><p>İnternetin kapalı ya da çok zayıf demek. Wi-Fi veya mobil veriyi kontrol edip <b>Tekrar dene</b>'ye bas.</p></details><details><summary>Bir şarkı çalmıyor</summary><p>Bazı şarkılar kaynağında kaldırılmış olabilir. İnternetini kontrol et, başka bir şarkı dene. Aynı şarkı hep çalmıyorsa bize yaz.</p></details><details><summary>Bildirimde kapak ya da şarkı adı yok</summary><p>Uygulamayı son sürüme güncelle. Sonra da olursa hangi şarkıda olduğunu bize yaz.</p></details><details><summary>Favorilerim ve listelerim kayboldu</summary><p>Aynı Google hesabıyla giriş yaptığından emin ol. <b>Hakkımda</b> sekmesinde hangi hesapla girdiğini görürsün.</p></details><details><summary>Şarkı eklenmesini istiyorum</summary><p>Şarkıları admin'ler ekler. <b>İstekte bulun</b> sekmesinden yaz.</p></details><details><summary>Verilerim güvende mi?</summary><p>Giriş Google üzerinden yapılır, Google şifreni NOVA Music görmez. Hesabında yalnızca kullanıcı adın, profil resmin, favorilerin ve listelerin tutulur.</p></details></div><b style="display:block;margin-top:14px;color:var(--tx);font-size:15px">Destek talebi aç</b><small style="display:block;margin:4px 0 8px">Bir konu seç ya da sorununu kendin yaz.</small><div class="chips" id="supCats"><button type="button">Şarkı çalmıyor</button><button type="button">Bildirim</button><button type="button">Giriş / hesap</button><button type="button">Görünüm / tema</button><button type="button">Hata bildir</button><button type="button">Diğer</button></div><textarea class="tin" id="supText" rows="3" maxlength="800" placeholder="Sorununu yaz (isteğe bağlı)" style="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical"></textarea><button class="btn" id="supportGo" style="margin-top:10px">Destek talebi gönder</button><div id="supMsg" style="margin-top:10px;font-size:14px;min-height:18px"></div></div>
   <div class="card" id="adminCard" style="display:none"><b style="color:var(--tx);font-size:16px">Admin</b><small id="adminState" style="display:block;margin-top:4px"></small><input class="tin" id="adminIn" type="password" placeholder="Admin şifresi" autocomplete="off"><button class="btn" id="adminGo" style="margin-top:10px">Admin olarak giriş yap</button><button class="danger" id="adminOut" style="display:none;margin-top:10px">Adminlikten çık</button><div id="adminMsg" style="margin-top:10px;font-size:14px;min-height:18px"></div></div>
   <div class="card"><button class="danger" id="googleLogout" style="display:none">Çıkış yap</button></div>
@@ -1594,7 +1595,7 @@ document.getElementById('v-request').appendChild(box);
 var list=document.getElementById('reqList');
 async function loadReqs(){
   list.textContent='Yükleniyor…';
-  var r=await db.from('requests').select('id,user_id,body,created_at').order('created_at',{ascending:false}).limit(50);
+  var r=await db.from('requests').select('id,user_id,body,created_at').not('body','like','[Destek%').order('created_at',{ascending:false}).limit(50);
   if(r.error){list.textContent='Yüklenemedi: '+r.error.message;return}
   var rows=r.data||[];list.textContent='';
   if(!rows.length){list.textContent='Henüz istek yok.';return}
@@ -2169,6 +2170,38 @@ cards();apply(effective(),false);
 })();
 </script>
 <script>/*nova-destek*/
+(function(){
+var card=document.getElementById("supAdmin"),list=document.getElementById("supList"),rb=document.getElementById("supRefresh");if(!card)return;
+async function load(){
+  var db=window.novaDb;if(!db||window._as!==true)return;
+  list.textContent="Yükleniyor…";
+  var r=await db.from("requests").select("id,user_id,body,created_at").like("body","[Destek%").order("created_at",{ascending:false}).limit(50);
+  if(r.error){list.textContent="Yüklenemedi: "+r.error.message;return}
+  var rows=r.data||[];list.textContent="";
+  if(!rows.length){list.textContent="Açık destek talebi yok.";return}
+  rows.forEach(function(q){
+    var c=document.createElement("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
+    var b=document.createElement("div");b.textContent=q.body;b.style.cssText="white-space:pre-wrap;word-break:break-word";
+    var d=document.createElement("small");d.style.cssText="display:block;margin-top:6px;color:var(--mut)";d.textContent=new Date(q.created_at).toLocaleString("tr-TR");
+    var ok=document.createElement("button");ok.className="btn";ok.style.marginTop="10px";ok.textContent="Çözüldü bildirimi gönder";
+    ok.onclick=async function(){
+      ok.disabled=true;ok.textContent="Gönderiliyor…";
+      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek talebin çözüldü ✅"});
+      if(n.error){ok.disabled=false;ok.textContent="Hata: "+n.error.message;return}
+      await db.from("requests").delete().eq("id",q.id);
+      c.remove();if(!list.children.length)list.textContent="Açık destek talebi yok.";
+    };
+    var del=document.createElement("button");del.className="danger";del.style.cssText="margin-top:8px";del.textContent="Bildirim göndermeden sil";
+    del.onclick=async function(){del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();if(!list.children.length)list.textContent="Açık destek talebi yok."};
+    c.appendChild(b);c.appendChild(d);c.appendChild(ok);c.appendChild(del);list.appendChild(c);
+  });
+}
+function sh(){var a=window._as===true;card.style.display=a?"":"none";if(a)load()}
+var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;sh();return r};
+rb.addEventListener("click",load);
+var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){setTimeout(sh,50)});
+sh();
+})();
 (function(){
 var go=document.getElementById("supportGo"),cats=document.getElementById("supCats"),tx=document.getElementById("supText"),msg=document.getElementById("supMsg");if(!go)return;
 var cat="";
