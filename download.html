@@ -18,7 +18,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .page{position:relative;z-index:1;max-width:1100px;min-height:100vh;margin:auto;padding:26px 34px 30px;display:flex;flex-direction:column}
 nav{height:54px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;letter-spacing:.07em}
-.brand img{width:39px;height:39px;border-radius:12px;box-shadow:0 0 25px #42e62620}
+.brandmark{width:39px;height:39px;border-radius:12px;box-shadow:0 0 25px #42e62620;flex:none}
 .brand span{color:var(--green)}
 .navtag{font-size:12px;color:#b6c5ba;border:1px solid var(--edge);border-radius:30px;padding:8px 13px;letter-spacing:.08em}
 main{flex:1;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:50px;padding:55px 0 70px}
@@ -81,7 +81,7 @@ footer a{color:#91a297;text-decoration:none}
 <body>
 <div class="page">
 <nav>
-  <div class="brand"><img src="nova-music/public/logo.svg" alt=""><div>NOVA <span>MUSIC</span></div></div>
+  <div class="brand"><svg class="brandmark" viewBox="0 0 108 108" role="img" aria-label="NOVA Music logosu"><rect width="108" height="108" rx="25" fill="#06170E"/><circle cx="54" cy="54" r="36" fill="none" stroke="#22C55E" stroke-width="4"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M34 45v10M44 38v24" stroke="#fff"/><path d="M54 32v36" stroke="#22C55E"/><path d="M64 41v18M74 46v8" stroke="#fff"/></g></svg><div>NOVA <span>MUSIC</span></div></div>
   <div class="navtag">ANDROID · APK</div>
 </nav>
 <main>
@@ -94,7 +94,7 @@ footer a{color:#91a297;text-decoration:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"/></svg>
         ANDROID İÇİN İNDİR
       </a>
-      <div class="release"><strong>Sürüm 1.6.8</strong>Güncel Android paketi</div>
+      <div class="release"><strong>Sürüm 1.6.10</strong>Güncel Android paketi</div>
     </div>
   </section>
   <section class="visual" aria-label="NOVA Music uygulama görseli">
