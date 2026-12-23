@@ -1566,13 +1566,14 @@ async function load(open){
   rows.forEach(function(n){
     var c=document.createElement('div');c.className='card';c.style.marginTop='12px';
     var b=document.createElement('div');b.textContent=n.body;
+    var more=null;if((n.body||'').length>110){b.style.cssText='display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word';more=document.createElement('small');more.textContent='Devamını gör';more.style.cssText='display:block;margin-top:6px;color:var(--g);font-weight:600';}
     var d=document.createElement('small');d.style.cssText='display:block;margin-top:6px;color:var(--mut)';d.textContent=new Date(n.created_at).toLocaleString('tr-TR');
     c.style.touchAction='pan-y';c.style.transition='transform .2s,opacity .2s';
     (function(c,id){var x0=null,dx=0;/*notifSwipe*/
       c.onpointerdown=function(e){x0=e.clientX;dx=0;c.style.transition='none';try{c.setPointerCapture(e.pointerId)}catch(_){}};
       c.onpointermove=function(e){if(x0===null)return;dx=Math.max(0,e.clientX-x0);c.style.transform='translateX('+dx+'px)';c.style.opacity=String(1-Math.min(dx/300,.7))};
       c.onpointerup=c.onpointercancel=async function(){
-        if(x0===null)return;x0=null;c.style.transition='transform .2s,opacity .2s';
+        if(x0===null)return;x0=null;if(dx<6&&c._tog)c._tog();c.style.transition='transform .2s,opacity .2s';
         if(dx>100){
           c.style.transform='translateX(110%)';c.style.opacity='0';
           await db.from('notifications').delete().eq('id',id);
@@ -1580,7 +1581,7 @@ async function load(open){
         }else{c.style.transform='';c.style.opacity=''}
       };
     })(c,n.id);
-    c.appendChild(b);c.appendChild(d);list.appendChild(c);
+    c.appendChild(b);if(more)c.appendChild(more);c.appendChild(d);c._tog=function(){if(!more)return;var open=b.style.webkitLineClamp==='unset';b.style.webkitLineClamp=open?'3':'unset';b.style.overflow=open?'hidden':'visible';more.textContent=open?'Devamını gör':'Daha az göster'};list.appendChild(c);
   });
   if(unread){await db.from('notifications').update({is_read:true}).eq('user_id',ses.user.id).eq('is_read',false);dot.style.display='none';bell.querySelector('svg').style.stroke=''}
 }
@@ -2174,34 +2175,44 @@ cards();apply(effective(),false);
 <script>/*nova-destek*/
 (function(){
 var card=document.getElementById("supAdmin"),list=document.getElementById("supList"),rb=document.getElementById("supRefresh");if(!card)return;
+function empty(){if(!list.children.length)list.textContent="Açık destek talebi yok."}
 async function load(){
   var db=window.novaDb;if(!db||window._as!==true)return;
   list.textContent="Yükleniyor…";
   var r=await db.from("requests").select("id,user_id,body,created_at").like("body","[Destek%").order("created_at",{ascending:false}).limit(50);
   if(r.error){list.textContent="Yüklenemedi: "+r.error.message;return}
   var rows=r.data||[];list.textContent="";
-  if(!rows.length){list.textContent="Açık destek talebi yok.";return}
+  if(!rows.length){empty();return}
   rows.forEach(function(q){
     var c=document.createElement("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
     var b=document.createElement("div");b.textContent=q.body;b.style.cssText="white-space:pre-wrap;word-break:break-word";
     var d=document.createElement("small");d.style.cssText="display:block;margin-top:6px;color:var(--mut)";d.textContent=new Date(q.created_at).toLocaleString("tr-TR");
-    var ok=document.createElement("button");ok.className="btn";ok.style.marginTop="10px";ok.textContent="Çözüldü bildirimi gönder";
-    ok.onclick=async function(){
-      ok.disabled=true;ok.textContent="Gönderiliyor…";
-      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek talebin çözüldü ✅"});
-      if(n.error){ok.disabled=false;ok.textContent="Hata: "+n.error.message;return}
-      await db.from("requests").delete().eq("id",q.id);
-      c.remove();if(!list.children.length)list.textContent="Açık destek talebi yok.";
-    };
-    var del=document.createElement("button");del.className="danger";del.style.cssText="margin-top:8px";del.textContent="Bildirim göndermeden sil";
-    del.onclick=async function(){del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();if(!list.children.length)list.textContent="Açık destek talebi yok."};
-    c.appendChild(b);c.appendChild(d);c.appendChild(ok);c.appendChild(del);list.appendChild(c);
+    var ta=document.createElement("textarea");ta.className="tin";ta.rows=3;ta.maxLength=600;ta.placeholder="Kullanıcıya yanıtını yaz…";ta.style.cssText="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical";
+    var msg=document.createElement("div");msg.style.cssText="margin-top:8px;font-size:13px;min-height:16px;color:var(--mut)";
+    async function send(close,btn){
+      var t=ta.value.trim();
+      if(!t){msg.textContent="Önce yanıtını yaz.";return}
+      btn.disabled=true;msg.textContent="Gönderiliyor…";
+      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek yanıtı 💬 "+t});
+      btn.disabled=false;
+      if(n.error){msg.textContent="Hata: "+n.error.message;return}
+      ta.value="";
+      if(close){await db.from("requests").delete().eq("id",q.id);c.remove();empty()}
+      else msg.textContent="Yanıt gönderildi ✓ (talep açık kaldı)";
+    }
+    var a1=document.createElement("button");a1.className="btn";a1.style.marginTop="10px";a1.textContent="Yanıtla ve kapat";a1.onclick=function(){send(true,a1)};
+    var a2=document.createElement("button");a2.className="btn";a2.style.cssText="margin-top:8px;background:var(--panel);color:var(--tx);border:1px solid var(--line)";a2.textContent="Yanıtla, talep açık kalsın";a2.onclick=function(){send(false,a2)};
+    var del=document.createElement("button");del.className="danger";del.style.marginTop="8px";del.textContent="Yanıtsız sil";
+    del.onclick=async function(){del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();empty()};
+    [b,d,ta,msg,a1,a2,del].forEach(function(x){c.appendChild(x)});list.appendChild(c);
   });
 }
 function sh(){var a=window._as===true;card.style.display=a?"":"none";if(a)load()}
 var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;sh();return r};
 rb.addEventListener("click",load);
-var vs=document.getElementById("v-support"),vh=document.getElementById("v-home");document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){var on=b.dataset.v==="support";vs.classList.toggle("on",on);if(on){vh.classList.remove("on");setTimeout(sh,50)}})});var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on")});
+var vs=document.getElementById("v-support"),vh=document.getElementById("v-home");
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){var on=b.dataset.v==="support";vs.classList.toggle("on",on);if(on){vh.classList.remove("on");setTimeout(sh,50)}})});
+var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on")});
 sh();
 })();
 (function(){
