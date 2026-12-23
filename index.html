@@ -323,6 +323,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
     <div class="srow col"><div><b>Uyku zamanlayıcı</b><small id="slLeft">Kapalı</small></div><div class="chips" id="chSleep"></div></div>
   </div>
   <div class="card"><div class="srow col" style="padding:0;border:0"><div><b style="color:var(--tx);font-size:16px">Favoriler</b><small>Bu cihazdaki tüm favorileri siler</small></div></div><div style="margin-top:14px"><button class="danger" id="clrFav">Favorileri temizle</button></div></div>
+  <div class="card" id="wikiCard" style="display:none"><b style="color:var(--tx);font-size:16px">Wiki</b><small style="display:block;margin:4px 0 10px">Admin ve AI alanı. Giriş otomatik, tekrar şifre sorulmaz.</small><button class="btn" id="wikiGo">Wiki'yi aç</button></div>
   <div class="card" id="adminCard" style="display:none"><b style="color:var(--tx);font-size:16px">Admin</b><small id="adminState" style="display:block;margin-top:4px"></small><input class="tin" id="adminIn" type="password" placeholder="Admin şifresi" autocomplete="off"><button class="btn" id="adminGo" style="margin-top:10px">Admin olarak giriş yap</button><button class="danger" id="adminOut" style="display:none;margin-top:10px">Adminlikten çık</button><div id="adminMsg" style="margin-top:10px;font-size:14px;min-height:18px"></div></div>
   <div class="card"><button class="danger" id="googleLogout" style="display:none">Çıkış yap</button></div>
 </section>
@@ -2164,6 +2165,15 @@ cards();apply(effective(),false);
   fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
     var v=d.versionName||d.version;if(v)el.textContent='Sürüm '+v;
   }).catch(function(){});
+})();
+</script>
+<script>/*nova-wiki-btn*/
+(function(){
+var c=document.getElementById("wikiCard"),b=document.getElementById("wikiGo");if(!c||!b)return;
+function sh(){c.style.display=window._as===true?"":"none"}
+var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;sh();return r};
+b.addEventListener("click",function(){location.href="wiki/"});
+sh();
 })();
 </script>
 </body>

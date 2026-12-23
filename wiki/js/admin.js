@@ -1,5 +1,5 @@
 W.tools=function(){
-  var h='<div class="grp">Hesap</div>';
+  var h='<div class="grp">Hesap</div><a href="../">← NOVA Music uygulaması</a>';
   if(!W.user)return h+'<a href="#" id="lg">Admin girişi</a>';
   var mail=W.esc(W.user.email||'');
   if(!W.admin)return h+'<small>'+mail+' (admin değil)</small><a href="#" id="lo">Çıkış</a>';
