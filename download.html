@@ -2,31 +2,47 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c111b">
-<title>NOVA Music</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0c">
+<meta name="description" content="NOVA Music Android uygulamasını indirin.">
+<title>NOVA Music — Android</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{color-scheme:dark;--bg:#0a0e0c;--panel:#131815;--line:#232b26;--text:#f4f7f5;--muted:#8a958e;--green:#34c58e;--deep:#112a20}
 *{box-sizing:border-box}
-body{margin:0;background:#0c111b;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{text-align:center;width:100%;max-width:420px}
-.logo{width:100px;height:100px;border-radius:26px;background:#101d2b;border:1px solid #183b4a;display:grid;place-items:center;margin:0 auto 25px;color:#00e5ff;font-size:65px;font-weight:bold}
-h1{letter-spacing:5px;font-size:32px;margin:10px}
-p{color:#aab5c4;line-height:1.7}
-button{width:100%;padding:17px;border:0;border-radius:14px;background:#00d5ed;color:#061119;font-size:17px;font-weight:bold;margin-top:22px}
-small{display:block;color:#718096;margin-top:18px}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;min-height:100svh;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,rgba(52,197,142,.10),transparent 48%),var(--bg);color:var(--text);font-family:Outfit,system-ui,sans-serif}
+main{width:min(100%,440px);text-align:center;padding:48px 0}
+.brand{font-size:clamp(27px,8vw,35px);font-weight:800;letter-spacing:.075em;line-height:1.1}
+.brand em{font-style:normal;color:var(--green)}
+.eyebrow{margin:58px 0 12px;color:var(--green);font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(34px,10vw,46px);line-height:1.08;letter-spacing:-.045em;font-weight:700}
+.lead{margin:16px auto 0;max-width:310px;color:var(--muted);font-size:16px;line-height:1.65}
+.download{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:60px;margin:38px 0 0;padding:16px 22px;border-radius:17px;background:var(--green);color:#07140e;text-decoration:none;font-size:17px;font-weight:700;box-shadow:0 12px 34px rgba(52,197,142,.16);transition:transform .18s,filter .18s}
+.download:active{transform:scale(.98);filter:brightness(.94)}
+.download svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meta{display:flex;justify-content:center;align-items:center;gap:9px;margin-top:19px;color:var(--muted);font-size:13px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.note{margin:54px 0 0;padding:17px;border:1px solid var(--line);border-radius:15px;background:rgba(19,24,21,.72);color:var(--muted);font-size:13px;line-height:1.55}
+footer{margin-top:24px;color:#657168;font-size:12px}
+@media(min-height:760px){main{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
 <main>
-<div class="logo">N</div>
-<h1>NOVA MUSIC</h1>
-<p>Müziğini keşfet. Dinle. Keyfini çıkar.</p>
-<p>Android için NOVA Music</p>
-<p style="color:#00e5ff;font-weight:bold">Sürüm 1.6.6</p>
-<a href="https://github.com/bnmisac12w-coder/Nova-music-link/releases/download/v1.6.6/NOVA-Music-1.6.6.apk">
-<button>APK İNDİR</button>
-</a>
-<small>Android uygulaması · Sürüm 1.6.6</small>
+  <div class="brand" aria-label="NOVA Music">NOVA <em>MUSIC</em></div>
+  <p class="eyebrow">Android uygulaması</p>
+  <h1>Müziğin<br>ritmini yakala.</h1>
+  <p class="lead">NOVA Music'i Android cihazına indir ve dinlemeye başla.</p>
+  <a class="download" href="https://github.com/bnmisac12w-coder/NOVAMusic/releases/download/latest/NOVA-Music.apk">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+    APK'YI İNDİR
+  </a>
+  <div class="meta"><span>Sürüm 1.6.8</span><span class="dot"></span><span>Android</span></div>
+  <div class="note">İndirme tamamlandığında APK dosyasını açarak kurulumu başlatabilirsin. Android, ilk kurulumda izin isteyebilir.</div>
+  <footer>© NOVA Music</footer>
 </main>
 </body>
 </html>
