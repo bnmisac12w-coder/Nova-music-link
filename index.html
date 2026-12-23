@@ -214,9 +214,9 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .tp-lavanta{background:radial-gradient(circle at 80% 15%,rgba(169,155,219,.38),transparent 52%),linear-gradient(160deg,#141220,#0c0b10)}
 .tp-lavanta::after{background:linear-gradient(#a99bdb,#a99bdb) 12px 14px/44px 6px no-repeat,linear-gradient(#302d3f,#302d3f) 12px 30px/70% 5px no-repeat,linear-gradient(#302d3f,#302d3f) 12px 44px/50% 5px no-repeat}
 </style>
-<link rel="stylesheet" href="themes/noel.css?v=3"><!--noel-->
+<link rel="stylesheet" href="themes/isik.css?v=3"><!--isik-->
 <script src="premium.js"></script>
-<script src="themes/noel.js?v=3"></script><!--noel-->
+<script src="themes/isik.js?v=3"></script><!--isik-->
 </head>
 <body>
 
@@ -1119,6 +1119,20 @@ addEventListener('online',net);addEventListener('offline',net);net();
       });
     });
   }
+  /* on-isitma: YouTube/SoundCloud kutuphaneleri ve YouTube oynaticisi onceden yuklenir, admin sarkilari hizli acilir */
+  function nvWarm(){
+    try{
+      if(navigator.onLine===false)return;
+      if(!(window.SC&&SC.Widget))scInit(function(){});
+      ytInit(function(){
+        if(ytp)return;
+        ytp=new YT.Player('ytBox',{width:200,height:200,
+          playerVars:{playsinline:1,controls:0,rel:0},
+          events:{onReady:function(e){ytReady=true;var c=cur();if(ytActiveSeq===playSeq&&c&&c.yt)e.target.loadVideoById(c.yt)},onStateChange:onSt,onError:onErr}});
+      });
+    }catch(e){}
+  }
+  setTimeout(nvWarm,2500);
   var _play=play;
   play=function(list,i){
     var seq=++playSeq;
