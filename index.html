@@ -219,6 +219,38 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 <link rel="stylesheet" href="themes/isik.css?v=3"><!--isik-->
 <script src="premium.js"></script>
 <script src="themes/isik.js?v=3"></script><!--isik-->
+<style>/*nova-destek-css*/
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px}.chips button.on{background:var(--gd);border-color:var(--g);color:var(--g)}
+.faq details{border-top:1px solid var(--line);padding:10px 0}.faq summary{cursor:pointer;font-weight:600;color:var(--tx);font-size:14px;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";float:right;color:var(--g)}.faq details[open] summary::after{content:"–"}.faq p{margin:8px 0 0;color:var(--mut);font-size:14px;line-height:1.5}
+.sss{border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--g) 38%,var(--line));background:var(--panel);background:linear-gradient(160deg,color-mix(in srgb,var(--g) 11%,var(--panel)),var(--panel))}
+.sss-h{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.sss-b{font-size:24px;font-weight:800;letter-spacing:.05em;color:var(--g)}.sss-t{color:var(--mut);font-size:13px}.sss-t i{font-style:normal;color:var(--g);font-weight:800}
+.sss .faq details{border-top:1px solid var(--line);border-top:1px solid color-mix(in srgb,var(--g) 22%,var(--line))}
+.tk{border:1px solid var(--g);border:1px solid color-mix(in srgb,var(--g) 55%,var(--line));background:var(--panel);background:linear-gradient(160deg,color-mix(in srgb,var(--g) 14%,var(--panel)),var(--panel))}
+.tk-eb{font-size:12px;letter-spacing:.12em;color:var(--g);font-weight:700;margin-bottom:8px}
+.tk-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tk-no{font-weight:800;color:var(--tx);font-size:16px}
+.tk-st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gd);color:var(--g);border:1px solid var(--g)}
+.tk-topic{margin-top:8px;color:var(--tx);font-weight:600}
+.tk-tx{margin-top:4px;color:var(--mut);white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
+.tk-more{display:inline-block;margin-top:4px;color:var(--g);font-weight:600;font-size:13px;cursor:pointer}
+.tk-rep{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.tk-rep b{display:block;font-size:12px;color:var(--g);letter-spacing:.04em;margin-bottom:4px}
+.tk-rep div{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
+.tk-rep small{display:block;margin-top:6px;color:var(--mut)}
+.tk-date{display:block;margin-top:8px;color:var(--mut);font-size:12px}
+#v-home .sc-feature{margin-top:22px;border:1px solid var(--g);border:1px solid color-mix(in srgb,var(--g) 50%,var(--line));border-radius:18px;padding:14px 16px;color:var(--tx);background:var(--panel);background:linear-gradient(135deg,color-mix(in srgb,var(--g) 18%,var(--panel)),var(--panel))}
+#v-home .sc-feature summary{display:flex;align-items:center;gap:12px;color:var(--tx);font-size:15px}
+#v-home .sc-feature summary::after{content:'＋';margin-left:auto;float:none;color:var(--g);font-size:20px}
+#v-home .sc-feature[open] summary::after{content:'−'}
+.sc-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--g);color:#06140e}
+.sc-ic svg{width:22px;height:22px;fill:currentColor}
+.sc-tx{display:block;min-width:0}.sc-tx b{display:flex;align-items:center;gap:8px;font-weight:700}.sc-tx small{display:block;color:var(--mut);font-size:13px;font-weight:400;margin-top:2px}
+.sc-new{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;background:var(--g);color:#06140e}
+#v-home .sc-feature .hrow{margin-top:8px}
+.tgl{position:relative;width:48px;height:28px;flex:none;border-radius:999px;background:var(--line);border:0;transition:background .2s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--tx);transition:transform .2s}
+.tgl.on{background:var(--g)}.tgl.on::after{transform:translateX(20px);background:#06140e}
+</style>
 </head>
 <body>
 
@@ -242,8 +274,8 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
     <div id="trend" style="display:none"></div><div class="hrow" id="hTrend"></div>
     <style>.hrow{display:flex;gap:12px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}.hrow::-webkit-scrollbar{display:none}.hc{flex:0 0 132px;min-width:0;cursor:pointer}.hc img{width:132px;height:132px;border-radius:14px;object-fit:cover;background:var(--panel);display:block}.hc b{display:block;margin-top:8px;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hc small{display:block;margin-top:2px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}</style>
 
-<details class="home-more">
-  <summary>SoundCloud playlistlerini keşfet</summary>
+<details class="home-more sc-feature">
+  <summary><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M3 14.5a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0v-2zm3-1.5a1 1 0 0 1 2 0v4a1 1 0 0 1-2 0v-4zm3-2a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0v-6zm3-1.5a1 1 0 0 1 2 0v7.5a1 1 0 0 1-2 0V9.5zM15 8a4.5 4.500 0 0 1 4.3 3.200A3 3 0 0 1 19.5 17H15V8z"/></svg></span><span class="sc-tx"><b>SoundCloud playlistleri <span class="sc-new">YENİ</span></b><small>Seçilmiş listeleri keşfet, aç ve dinle</small></span></summary>
   <div class="hrow" id="hScPlaylists"><div class="empty">Playlistler yükleniyor…</div></div>
 </details>
 <div class="sec"><div><div class="eb">NOVA MUSIC</div><h2>Son Eklenenler</h2></div><button id="hAllNew" type="button">Tümünü görüntüle</button></div><div class="hrow" id="hNew"></div>
@@ -310,8 +342,14 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
     </div>
   </div>
 </section>
-<section class="view" id="v-support"><div class="eb" style="margin-top:34px">DESTEK</div><h2 style="font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:6px;margin-bottom:20px">Destek</h2><div class="card" id="supAdmin" style="display:none"><b style="color:var(--tx);font-size:16px">Destek talepleri <small style="color:var(--mut);font-weight:400">(sadece admin)</small></b><button class="btn" id="supRefresh" style="margin-top:10px">Yenile</button><div id="supList" style="margin-top:6px"></div></div>
-  <div class="card" id="supportCard"><b style="color:var(--tx);font-size:16px">Destek</b><small style="display:block;margin:4px 0 8px">Sık sorulanlar. Cevap yoksa bize yaz.</small><div class="faq"><details><summary>Uygulama "İnternete bağlan" ekranı gösteriyor</summary><p>İnternetin kapalı ya da çok zayıf demek. Wi-Fi veya mobil veriyi kontrol edip <b>Tekrar dene</b>'ye bas.</p></details><details><summary>Bir şarkı çalmıyor</summary><p>Bazı şarkılar kaynağında kaldırılmış olabilir. İnternetini kontrol et, başka bir şarkı dene. Aynı şarkı hep çalmıyorsa bize yaz.</p></details><details><summary>Bildirimde kapak ya da şarkı adı yok</summary><p>Uygulamayı son sürüme güncelle. Sonra da olursa hangi şarkıda olduğunu bize yaz.</p></details><details><summary>Favorilerim ve listelerim kayboldu</summary><p>Aynı Google hesabıyla giriş yaptığından emin ol. <b>Hakkımda</b> sekmesinde hangi hesapla girdiğini görürsün.</p></details><details><summary>Şarkı eklenmesini istiyorum</summary><p>Şarkıları admin'ler ekler. <b>İstekte bulun</b> sekmesinden yaz.</p></details><details><summary>Verilerim güvende mi?</summary><p>Giriş Google üzerinden yapılır, Google şifreni NOVA Music görmez. Hesabında yalnızca kullanıcı adın, profil resmin, favorilerin ve listelerin tutulur.</p></details></div><b style="display:block;margin-top:14px;color:var(--tx);font-size:15px">Destek talebi aç</b><small style="display:block;margin:4px 0 8px">Bir konu seç ya da sorununu kendin yaz.</small><div class="chips" id="supCats"><button type="button">Şarkı çalmıyor</button><button type="button">Bildirim</button><button type="button">Giriş / hesap</button><button type="button">Görünüm / tema</button><button type="button">Hata bildir</button><button type="button">Diğer</button></div><textarea class="tin" id="supText" rows="3" maxlength="800" placeholder="Sorununu yaz (isteğe bağlı)" style="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical"></textarea><button class="btn" id="supportGo" style="margin-top:10px">Destek talebi gönder</button><div id="supMsg" style="margin-top:10px;font-size:14px;min-height:18px"></div></div></section>
+<section class="view" id="v-support">
+  <div class="eb" style="margin-top:34px">DESTEK</div>
+  <h2 style="font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:6px;margin-bottom:20px">Destek</h2>
+  <div class="card" id="supAdmin" style="display:none"><b style="color:var(--tx);font-size:16px">Destek talepleri <small style="color:var(--mut);font-weight:400">(sadece admin)</small></b><button class="btn" id="supRefresh" style="margin-top:10px">Yenile</button><div id="supList" style="margin-top:6px"></div></div>
+  <div id="myTickets"></div>
+  <div class="card" id="supForm"><b style="color:var(--tx);font-size:16px">Destek talebi aç</b><small style="display:block;margin:4px 0 10px">Bir konu seç ya da sorununu kendin yaz.</small><div class="chips" id="supCats"><button type="button">Şarkı çalmıyor</button><button type="button">Bildirim</button><button type="button">Giriş / hesap</button><button type="button">Görünüm / tema</button><button type="button">Hata bildir</button><button type="button">Diğer</button></div><textarea class="tin" id="supText" rows="3" maxlength="800" placeholder="Sorununu yaz (isteğe bağlı)" style="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical"></textarea><button class="btn" id="supportGo" style="margin-top:10px">Destek talebi gönder</button><div id="supMsg" style="margin-top:10px;font-size:14px;min-height:18px"></div></div>
+  <div class="card sss" id="sssCard"><div class="sss-h"><span class="sss-b">SSS</span><span class="sss-t">(<i>S</i>ık <i>S</i>orulan <i>S</i>orular)</span></div><div class="faq"><details><summary>Uygulama "İnternete bağlan" ekranı gösteriyor</summary><p>İnternetin kapalı ya da çok zayıf demek. Wi-Fi veya mobil veriyi kontrol edip <b>Tekrar dene</b>'ye bas.</p></details><details><summary>Bir şarkı çalmıyor</summary><p>Bazı şarkılar kaynağında kaldırılmış olabilir. İnternetini kontrol et, başka bir şarkı dene. Aynı şarkı hep çalmıyorsa bize yaz.</p></details><details><summary>Bildirimde kapak ya da şarkı adı yok</summary><p>Uygulamayı son sürüme güncelle. Sonra da olursa hangi şarkıda olduğunu bize yaz.</p></details><details><summary>Favorilerim ve listelerim kayboldu</summary><p>Aynı Google hesabıyla giriş yaptığından emin ol. <b>Hakkımda</b> sekmesinde hangi hesapla girdiğini görürsün.</p></details><details><summary>Şarkı eklenmesini istiyorum</summary><p>Şarkıları admin'ler ekler. <b>İstekte bulun</b> sekmesinden yaz.</p></details><details><summary>Verilerim güvende mi?</summary><p>Giriş Google üzerinden yapılır, Google şifreni NOVA Music görmez. Hesabında yalnızca kullanıcı adın, profil resmin, favorilerin ve listelerin tutulur.</p></details></div></div>
+</section>
 <section class="view" id="v-settings">
   <div style="display:flex;align-items:center;gap:14px;margin-top:34px">
     <button id="backAbout" aria-label="Geri" style="font-size:24px">‹</button>
@@ -319,6 +357,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
   </div>
   <div class="card" style="margin-top:20px"><button class="btn" id="openProfileEdit" style="display:none">Profili Düzenle</button></div>
   
+  <div class="card" id="xmasCard" style="margin-top:20px;display:none"><div class="srow" style="padding:0;border:0;display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Yılbaşı ışıkları</b><small>20 Aralık - 1 Ocak arası üstte yanar, sonra kendiliğinden kapanır</small></div><button type="button" class="tgl on" id="xmasTgl" aria-label="Yılbaşı ışıkları"></button></div></div>
   <div class="card" id="themeCard" style="margin-top:20px"><div class="srow col" style="padding:0;border:0"><div><b>Tema / Görünüm</b><small>Arka plan, renkler ve efektler</small></div></div><div class="tgrid" id="themeGrid" role="radiogroup" aria-label="Tema"></div><small class="thint">Tema seçiliyken vurgu rengini tema belirler. “Zümrüt” varsayılan tasarımdır. PRO işaretli temalar şimdilik herkese ücretsiz.</small></div>
   <div class="card" style="margin-top:20px">
     <div class="srow col"><div><b>Vurgu rengi</b><small>Uygulamanın ana rengi</small></div><div class="sw" id="sw" style="margin-top:12px"></div></div>
@@ -2174,64 +2213,133 @@ cards();apply(effective(),false);
 </script>
 <script>/*nova-destek*/
 (function(){
-var card=document.getElementById("supAdmin"),list=document.getElementById("supList"),rb=document.getElementById("supRefresh");if(!card)return;
+var vs=document.getElementById("v-support"),vh=document.getElementById("v-home");if(!vs)return;
+function $(i){return document.getElementById(i)}
+function tno(q){var n=(q.ticket_no!=null)?q.ticket_no:String(q.id).replace(/\D/g,"").slice(-4);return "#"+String(n).padStart(4,"0")}
+function parse(body){
+  var m=/^\[Destek · ([^\]]*)\]\s*([\s\S]*)$/.exec(body||"");
+  var topic=m?m[1]:"Diğer",tx=m?m[2]:(body||"");
+  tx=tx.replace(/\n\nSürüm[^\n]*$/,"").trim();
+  if(tx==="(açıklama yazılmadı)")tx="";
+  return {topic:topic,text:tx};
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ---------- admin listesi ---------- */
+var card=$("supAdmin"),list=$("supList"),rb=$("supRefresh");
 function empty(){if(!list.children.length)list.textContent="Açık destek talebi yok."}
-async function load(){
+async function loadAdmin(){
   var db=window.novaDb;if(!db||window._as!==true)return;
   list.textContent="Yükleniyor…";
-  var r=await db.from("requests").select("id,user_id,body,created_at").like("body","[Destek%").order("created_at",{ascending:false}).limit(50);
+  var r=await db.from("requests").select("*").like("body","[Destek%").order("created_at",{ascending:false}).limit(50);
   if(r.error){list.textContent="Yüklenemedi: "+r.error.message;return}
   var rows=r.data||[];list.textContent="";
   if(!rows.length){empty();return}
   rows.forEach(function(q){
-    var c=document.createElement("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
-    var b=document.createElement("div");b.textContent=q.body;b.style.cssText="white-space:pre-wrap;word-break:break-word";
-    var d=document.createElement("small");d.style.cssText="display:block;margin-top:6px;color:var(--mut)";d.textContent=new Date(q.created_at).toLocaleString("tr-TR");
-    var ta=document.createElement("textarea");ta.className="tin";ta.rows=3;ta.maxLength=600;ta.placeholder="Kullanıcıya yanıtını yaz…";ta.style.cssText="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical";
-    var msg=document.createElement("div");msg.style.cssText="margin-top:8px;font-size:13px;min-height:16px;color:var(--mut)";
+    var no=tno(q),p=parse(q.body);
+    var c=el("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
+    var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));h.appendChild(el("span","tk-st",p.topic));
+    var b=el("div","tk-tx",p.text||"(açıklama yazılmadı)");
+    var d=el("small","tk-date",new Date(q.created_at).toLocaleString("tr-TR"));
+    var ta=el("textarea","tin");ta.rows=3;ta.maxLength=600;ta.placeholder="Kullanıcıya yanıtını yaz…";ta.style.cssText="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical";
+    var msg=el("div");msg.style.cssText="margin-top:8px;font-size:13px;min-height:16px;color:var(--mut)";
     async function send(close,btn){
       var t=ta.value.trim();
       if(!t){msg.textContent="Önce yanıtını yaz.";return}
       btn.disabled=true;msg.textContent="Gönderiliyor…";
-      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek yanıtı 💬 "+t});
+      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek yanıtı 💬 ("+no+") "+t+(close?"\n(Talep kapatıldı)":"")});
       btn.disabled=false;
       if(n.error){msg.textContent="Hata: "+n.error.message;return}
       ta.value="";
       if(close){await db.from("requests").delete().eq("id",q.id);c.remove();empty()}
       else msg.textContent="Yanıt gönderildi ✓ (talep açık kaldı)";
     }
-    var a1=document.createElement("button");a1.className="btn";a1.style.marginTop="10px";a1.textContent="Yanıtla ve kapat";a1.onclick=function(){send(true,a1)};
-    var a2=document.createElement("button");a2.className="btn";a2.style.cssText="margin-top:8px;background:var(--panel);color:var(--tx);border:1px solid var(--line)";a2.textContent="Yanıtla, talep açık kalsın";a2.onclick=function(){send(false,a2)};
-    var del=document.createElement("button");del.className="danger";del.style.marginTop="8px";del.textContent="Yanıtsız sil";
+    var a1=el("button","btn","Yanıtla ve kapat");a1.style.marginTop="10px";a1.onclick=function(){send(true,a1)};
+    var a2=el("button","btn","Yanıtla, talep açık kalsın");a2.style.cssText="margin-top:8px;background:var(--panel);color:var(--tx);border:1px solid var(--line)";a2.onclick=function(){send(false,a2)};
+    var del=el("button","danger","Yanıtsız sil");del.style.marginTop="8px";
     del.onclick=async function(){del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();empty()};
-    [b,d,ta,msg,a1,a2,del].forEach(function(x){c.appendChild(x)});list.appendChild(c);
+    [h,b,d,ta,msg,a1,a2,del].forEach(function(x){c.appendChild(x)});list.appendChild(c);
   });
 }
-function sh(){var a=window._as===true;card.style.display=a?"":"none";if(a)load()}
-var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;sh();return r};
-rb.addEventListener("click",load);
-var vs=document.getElementById("v-support"),vh=document.getElementById("v-home");
-document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){var on=b.dataset.v==="support";vs.classList.toggle("on",on);if(on){vh.classList.remove("on");setTimeout(sh,50)}})});
-var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on")});
-sh();
+function shAdmin(){var a=window._as===true;if(card)card.style.display=a?"":"none";if(a)loadAdmin()}
+var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;shAdmin();return r};
+if(rb)rb.addEventListener("click",loadAdmin);
+
+/* ---------- kullanıcının kendi talepleri ---------- */
+var box=$("myTickets");
+async function myTickets(){
+  var db=window.novaDb;if(!db||!box)return;
+  try{
+    var s=await db.auth.getSession();var uid=s.data&&s.data.session&&s.data.session.user.id;
+    if(!uid){box.textContent="";return}
+    var r=await db.from("requests").select("*").eq("user_id",uid).like("body","[Destek%").order("created_at",{ascending:false}).limit(10);
+    if(r.error||!r.data||!r.data.length){box.textContent="";return}
+    var n=await db.from("notifications").select("body,created_at").eq("user_id",uid).like("body","Destek yanıtı%").order("created_at",{ascending:false}).limit(60);
+    var reps=(n.data||[]);
+    box.textContent="";
+    r.data.forEach(function(q){
+      var no=tno(q),p=parse(q.body);
+      var mine=reps.filter(function(x){return x.body.indexOf("("+no+")")>=0});
+      var c=el("div","card tk");c.style.marginBottom="16px";
+      c.appendChild(el("div","tk-eb","AKTİF DESTEK TALEBİN"));
+      var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));h.appendChild(el("span","tk-st",mine.length?"Yanıtlandı":"Açık · yanıt bekleniyor"));c.appendChild(h);
+      c.appendChild(el("div","tk-topic","Konu: "+p.topic));
+      var full=p.text||"(açıklama yazılmadı)";
+      var short=full.length>70?full.slice(0,70).replace(/\s+\S*$/,"")+"…":full;
+      var tx=el("div","tk-tx",short);c.appendChild(tx);
+      if(full.length>70){var mo=el("span","tk-more","Devamını gör");var open=false;mo.onclick=function(){open=!open;tx.textContent=open?full:short;mo.textContent=open?"Daha az göster":"Devamını gör"};c.appendChild(mo)}
+      mine.slice(0,3).forEach(function(x){
+        var rp=el("div","tk-rep");rp.appendChild(el("b",null,"DESTEK EKİBİ YANITI"));
+        rp.appendChild(el("div",null,x.body.replace(/^Destek yanıtı 💬\s*(\(#\d+\)\s*)?/,"")));
+        rp.appendChild(el("small",null,new Date(x.created_at).toLocaleString("tr-TR")));
+        c.appendChild(rp);
+      });
+      c.appendChild(el("small","tk-date","Açılış: "+new Date(q.created_at).toLocaleString("tr-TR")));
+      box.appendChild(c);
+    });
+  }catch(e){}
+}
+
+/* ---------- talep formu ---------- */
+var go=$("supportGo"),cats=$("supCats"),tx=$("supText"),msg=$("supMsg"),cat="";
+if(go){
+  cats.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var was=b.classList.contains("on");[].forEach.call(cats.children,function(x){x.classList.remove("on")});if(!was){b.classList.add("on");cat=b.textContent}else cat=""});
+  go.addEventListener("click",async function(){
+    var text=tx.value.trim();
+    if(!cat&&!text){msg.textContent="Bir konu seç ya da sorununu yaz.";return}
+    var db=window.novaDb;if(!db){msg.textContent="Bağlantı yok, biraz sonra tekrar dene.";return}
+    try{
+      var sd=await db.auth.getSession();if(!sd.data.session){msg.textContent="Destek talebi için önce giriş yapmalısın (Hakkımda sekmesi).";return}
+      go.disabled=true;msg.textContent="Gönderiliyor…";
+      var v=(document.getElementById("verTxt")||{}).textContent||"";
+      var body="[Destek · "+(cat||"Diğer")+"] "+(text||"(açıklama yazılmadı)")+(v?"\n\n"+v:"");
+      var r=await db.from("requests").insert({body:body});go.disabled=false;
+      if(r.error){msg.textContent="Gönderilemedi: "+r.error.message;return}
+      tx.value="";cat="";[].forEach.call(cats.children,function(x){x.classList.remove("on")});
+      msg.textContent="Destek talebin alındı, admin'lere haber verdik. Teşekkürler.";
+      myTickets();
+    }catch(e){go.disabled=false;msg.textContent="Bir sorun oldu, tekrar dene."}
+  });
+}
+
+/* ---------- sekme geçişi ---------- */
+var timer=null;
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){
+  var on=b.dataset.v==="support";vs.classList.toggle("on",on);
+  if(timer){clearInterval(timer);timer=null}
+  if(on){vh.classList.remove("on");setTimeout(function(){shAdmin();myTickets()},50);timer=setInterval(myTickets,20000)}
+})});
+var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on");if(timer){clearInterval(timer);timer=null}});
+shAdmin();
 })();
+</script>
+<script>/*nova-misc*/
 (function(){
-var go=document.getElementById("supportGo"),cats=document.getElementById("supCats"),tx=document.getElementById("supText"),msg=document.getElementById("supMsg");if(!go)return;
-var cat="";
-cats.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var was=b.classList.contains("on");[].forEach.call(cats.children,function(x){x.classList.remove("on")});if(!was){b.classList.add("on");cat=b.textContent}else cat=""});
-go.addEventListener("click",async function(){
-  var text=tx.value.trim();
-  if(!cat&&!text){msg.textContent="Bir konu seç ya da sorununu yaz.";return}
-  var db=window.novaDb;if(!db){msg.textContent="Bağlantı yok, biraz sonra tekrar dene.";return}
-  try{var sd=await db.auth.getSession();if(!sd.data.session){msg.textContent="Destek talebi için önce giriş yapmalısın (Hakkımda sekmesi).";return}
-  go.disabled=true;msg.textContent="Gönderiliyor…";
-  var v=(document.getElementById("verTxt")||{}).textContent||"";
-  var body="[Destek · "+(cat||"Diğer")+"] "+(text||"(açıklama yazılmadı)")+(v?"\n\n"+v:"");
-  var r=await db.from("requests").insert({body:body});go.disabled=false;
-  if(r.error){msg.textContent="Gönderilemedi: "+r.error.message;return}
-  tx.value="";cat="";[].forEach.call(cats.children,function(x){x.classList.remove("on")});msg.textContent="Destek talebin alındı, admin'lere haber verdik. Teşekkürler.";
-  }catch(e){go.disabled=false;msg.textContent="Bir sorun oldu, tekrar dene."}
-});
+var d=document.querySelector('.sc-feature');
+if(d){var seen=false;try{seen=localStorage.getItem('nova_sc_seen')==='1'}catch(e){}var nw=d.querySelector('.sc-new');if(seen&&nw)nw.remove();
+d.addEventListener('toggle',function(){if(d.open){try{localStorage.setItem('nova_sc_seen','1')}catch(e){}if(nw&&nw.parentNode)nw.remove()}})}
+var x=window.nvXmas,card=document.getElementById('xmasCard'),tg=document.getElementById('xmasTgl');
+if(x&&x.season&&card&&tg){card.style.display='';tg.classList.toggle('on',x.get());tg.addEventListener('click',function(){var on=!x.get();x.set(on);tg.classList.toggle('on',on)})}
 })();
 </script>
 </body>
