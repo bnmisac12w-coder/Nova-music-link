@@ -217,7 +217,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .tp-lavanta::after{background:linear-gradient(#a99bdb,#a99bdb) 12px 14px/44px 6px no-repeat,linear-gradient(#302d3f,#302d3f) 12px 30px/70% 5px no-repeat,linear-gradient(#302d3f,#302d3f) 12px 44px/50% 5px no-repeat}
 </style>
 <link rel="stylesheet" href="themes/isik.css?v=3"><!--isik-->
-<script src="premium.js"></script>
+<script src="pro/premium.js"></script>
 <script src="themes/isik.js?v=3"></script><!--isik-->
 <style>/*nova-destek-css*/
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px}.chips button.on{background:var(--gd);border-color:var(--g);color:var(--g)}
@@ -252,6 +252,17 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .tgl.on{background:var(--g)}.tgl.on::after{transform:translateX(20px);background:#06140e}
 </style>
 <style>.lc{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;text-align:left;color:var(--tx);border:1px solid var(--line);background:var(--panel)}.lc .sc-tx b{font-weight:700}</style>
+<style>/*nova-menu-css*/
+#pMore svg{width:22px;height:22px;fill:currentColor}#pMore.act{color:var(--g)}
+#pMenu{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end}#pMenu[hidden]{display:none}
+.pm-bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.pm-box{position:relative;width:100%;background:var(--panel);border-radius:22px 22px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-height:80vh;overflow-y:auto}
+.pm-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.pm-h b{font-size:18px;color:var(--tx)}.pm-h button{color:var(--mut);font-size:18px;padding:6px 8px}
+#pmRows .srow:first-child{border-top:0}
+html:not(.pro-on) .tcard .pro{display:none}
+.ed{font-size:12px;font-weight:600;color:var(--g);padding:6px 10px;border:1px solid var(--line);border-radius:999px;margin-right:6px}
+.ein{width:100%;box-sizing:border-box;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font-size:14px}
+</style>
 </head>
 <body>
 
@@ -360,9 +371,9 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
   <div class="card" style="margin-top:20px"><button class="btn" id="openProfileEdit" style="display:none">Profili Düzenle</button></div>
   
   <div class="card" id="xmasCard" style="margin-top:20px;display:none"><div class="srow" style="padding:0;border:0;display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Yılbaşı ışıkları</b><small>20 Aralık - 1 Ocak arası üstte yanar, sonra kendiliğinden kapanır</small></div><button type="button" class="tgl on" id="xmasTgl" aria-label="Yılbaşı ışıkları"></button></div></div>
-  <div class="card" id="themeCard" style="margin-top:20px"><div class="srow col" style="padding:0;border:0"><div><b>Tema / Görünüm</b><small>Arka plan, renkler ve efektler</small></div></div><div class="tgrid" id="themeGrid" role="radiogroup" aria-label="Tema"></div><small class="thint">Tema seçiliyken vurgu rengini tema belirler. “Zümrüt” varsayılan tasarımdır. PRO işaretli temalar şimdilik herkese ücretsiz.</small></div>
+  <div class="card" id="themeCard" style="margin-top:20px"><div class="srow col" style="padding:0;border:0"><div><b>Tema / Görünüm</b><small>Arka plan, renkler ve efektler</small></div></div><div class="tgrid" id="themeGrid" role="radiogroup" aria-label="Tema"></div><small class="thint">“Zümrüt” varsayılan tasarımdır.</small></div>
   <div class="card" style="margin-top:20px">
-    <div class="srow col"><div><b>Vurgu rengi</b><small>Uygulamanın ana rengi</small></div><div class="sw" id="sw" style="margin-top:12px"></div></div>
+    <div id="sw" style="display:none"></div>
     <div class="srow"><div><b>Karıştır</b><small>Sıradaki şarkı rastgele seçilir</small></div><button class="tg" id="tgShuf" aria-label="Karıştır"></button></div>
     <div class="srow"><div><b>Tekrar</b><small>Şarkı bitince başa sarar</small></div><button class="tg" id="tgRep" aria-label="Tekrar"></button></div>
     <div class="srow col"><div><b>Uyku zamanlayıcı</b><small id="slLeft">Kapalı</small></div><div class="chips" id="chSleep"></div></div>
@@ -431,7 +442,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
   <div class="pr">
     <img id="pArt" alt="">
     <div class="pt"><div class="mq" id="mq"><span id="pTitle"></span></div><div id="pArtist"></div></div>
-    <button class="hb" id="pHeart" aria-label="Favori"></button><button class="hb" id="pAdd" aria-label="Listeye ekle"></button>
+    <button class="hb" id="pHeart" aria-label="Favori"></button><button class="hb" id="pAdd" aria-label="Listeye ekle"></button><button class="hb" id="pMore" aria-label="Çalma ayarları"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
   </div>
   <div class="ctl">
     <button id="pPrev" aria-label="Önceki"><svg class="f" viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM20 5v14L9 12z"/></svg></button>
@@ -449,6 +460,7 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
   <button data-v="support"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M20 19c0 2-1.5 3-3.5 3H14"/><rect x="11.2" y="20.5" width="3" height="3" rx="1.5"/></svg>Destek</button>
   <button data-v="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Hakkımda</button>
 </nav>
+<div id="pMenu" hidden><div class="pm-bg" id="pmBg"></div><div class="pm-box"><div class="pm-h"><b>Çalma ayarları</b><button type="button" id="pmClose" aria-label="Kapat">✕</button></div><div id="pmRows"></div></div></div>
 <div id="allNew" hidden>
   <div class="anh">
     <button id="anBack" type="button" aria-label="Geri">‹ Geri</button>
@@ -926,7 +938,7 @@ addEventListener('online',net);addEventListener('offline',net);net();
 (function(){
   var K='nova_set',D={c:'#34c58e',shuf:false,rep:false},S;
   try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K)))}catch(e){S=Object.assign({},D)}
-  if(S.c==='#1ed760')S.c=D.c;
+  S.c=D.c;
   function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
   var COLORS=['#34c58e','#a855f7','#3b82f6','#f97316','#ec4899'];
   function dark(h){var n=parseInt(h.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
@@ -2346,6 +2358,57 @@ if(x&&x.season&&card&&tg){card.style.display='';tg.classList.toggle('on',x.get()
 </script>
 <script>/*nova-yerel*/
 (function(){var b=document.getElementById("localGo");if(!b)return;try{if(window.NovaAndroid&&typeof NovaAndroid.openLocal==="function"){b.style.display="flex";b.addEventListener("click",function(){NovaAndroid.openLocal()})}}catch(e){}})();
+</script>
+<script>/*nova-menu*/
+(function(){
+var menu=document.getElementById("pMenu"),rows=document.getElementById("pmRows"),more=document.getElementById("pMore");
+if(menu&&rows&&more){
+  ["tgShuf","tgRep","chSleep"].forEach(function(id){var e=document.getElementById(id);var r=e&&e.closest(".srow");if(r)rows.appendChild(r)});
+  function act(){var a=!!(document.querySelector("#tgShuf.on")||document.querySelector("#tgRep.on"));var sl=document.getElementById("slLeft");if(sl&&sl.textContent&&sl.textContent.trim()!=="Kapalı")a=true;more.classList.toggle("act",a)}
+  function open(){menu.hidden=false}function close(){menu.hidden=true;act()}
+  more.addEventListener("click",function(e){e.stopPropagation();open()});
+  document.getElementById("pmBg").addEventListener("click",close);document.getElementById("pmClose").addEventListener("click",close);
+  setInterval(act,3000);act();
+  var oc=document.querySelector('.card .srow')?null:null;
+  document.querySelectorAll("#v-settings .card").forEach(function(c){if(!c.querySelector(".srow, .tgrid, button, input, textarea, .sw, #themeGrid")&&c.textContent.trim()==="")c.remove()});
+}
+/* ---------- ortak sarkilari yonet: ad duzenle ---------- */
+window.renderSharedManage=function(){
+  var box=document.getElementById("sharedManage"),list=document.getElementById("sharedList");if(!box||!list)return;
+  box.style.display=window._as===true?"":"none";if(window._as!==true)return;
+  list.innerHTML="";
+  if(!L.new.length){list.innerHTML='<div class="empty">Ortak listede şarkı yok.</div>';return}
+  L.new.forEach(function(t){
+    var r=document.createElement("div");r.className="row";r.dataset.sid=t.id;
+    r.innerHTML='<img src="'+esc(t.art)+'" alt="" loading="lazy"><div class="t"><b>'+esc(t.name)+'</b><small>'+esc(t.artist||"Bilinmeyen sanatçı")+'</small></div><button class="ed" data-shared-ed="'+esc(t.id)+'">Düzenle</button><button class="danger" data-shared-del="'+esc(t.id)+'">Sil</button>';
+    list.appendChild(r);
+  });
+};
+document.getElementById("sharedList").addEventListener("click",async function(e){
+  var b=e.target.closest("[data-shared-ed],[data-shared-save],[data-shared-cancel]");if(!b||window._as!==true)return;
+  var row=b.closest(".row"),id=row.dataset.sid,item=L.new.filter(function(x){return x.id===id})[0];if(!item)return;
+  if(b.hasAttribute("data-shared-cancel")){window.renderSharedManage();return}
+  if(b.hasAttribute("data-shared-ed")){
+    var tbox=row.querySelector(".t");
+    tbox.innerHTML='<input class="ein" id="edT" maxlength="160" placeholder="Şarkı adı"><input class="ein" id="edA" maxlength="120" placeholder="Sanatçı">';
+    tbox.querySelector("#edT").value=item.name||"";tbox.querySelector("#edA").value=item.artist||"";
+    b.outerHTML='<button class="ed" data-shared-save="'+esc(id)+'">Kaydet</button>';
+    var dl=row.querySelector("[data-shared-del]");if(dl)dl.outerHTML='<button class="ed" data-shared-cancel="1">Vazgeç</button>';
+    return;
+  }
+  var nt=row.querySelector("#edT").value.trim(),na=row.querySelector("#edA").value.trim();
+  if(!nt){alert("Şarkı adı boş olamaz.");return}
+  b.disabled=true;b.textContent="Kaydediliyor…";
+  var r=await window.novaDb.from("songs").update({title:nt,artist:na}).eq("song_key",id).select("song_key");
+  if(r.error||!r.data||!r.data.length){alert("Kaydedilemedi: "+(r.error?r.error.message:"yetki yok. Supabase'de sarki-duzenle.sql dosyasını çalıştır."));b.disabled=false;b.textContent="Kaydet";return}
+  item.name=nt;item.artist=na;
+  (L.add||[]).forEach(function(x){if(x.id===id){x.name=nt;x.artist=na}});
+  if(window.refreshHomeRows)window.refreshHomeRows();
+  window.renderSharedManage();
+  try{render()}catch(e){}
+});
+try{window.renderSharedManage()}catch(e){}
+})();
 </script>
 </body>
 </html>
