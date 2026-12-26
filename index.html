@@ -2331,8 +2331,8 @@ function draw(reg){
   var stt=closed?"Kapalı":(reg.msgs.some(function(m){return m.from_admin})?"Açık · yanıtlandı":"Açık · yanıt bekleniyor");
   [reg.st,reg.st2].forEach(function(e){if(e){e.textContent=stt;e.className="tk-st"+(closed?" cl":"")}});
   if(reg.sub){var lm=reg.msgs.length?reg.msgs[reg.msgs.length-1]:null;reg.sub.textContent=lm?((lm.from_admin?"Sen: ":"")+lm.body):(p.text||"(açıklama yazılmadı)")}
-  if(reg.inp){reg.inp.style.display=closed&&!reg.admin?"none":"";}
-  if(reg.note)reg.note.style.display=closed&&!reg.admin?"block":"none";
+  if(reg.inp){reg.inp.style.display=closed?"none":"";}
+  if(reg.note)reg.note.style.display=closed?"block":"none";
   if(reg.cbtn)reg.cbtn.textContent=closed?"Yeniden aç":"Talebi kapat";
   if(near||reg.first){box.scrollTop=box.scrollHeight;reg.first=false}
 }
@@ -2405,7 +2405,7 @@ async function loadAdmin(silent){
     var thr=el("div","cthr");
     var msg=el("div");msg.style.cssText="margin-top:6px;font-size:13px;min-height:16px;color:var(--mut)";
     var reg={q:q,admin:true,box:thr,st:st,sub:sub,msgs:by[String(q.id)]||[],msg:msg,first:true,no:no,topic:p.topic};
-    composer(reg);
+    composer(reg);reg.note=el("div","cclosed","Bu talep kapalı, yazılamaz. Yazmak için önce \"Yeniden aç\"a bas.");
     var cbtn=el("button","btn");cbtn.style.cssText="width:auto;margin:0;padding:8px 14px;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-size:13px";reg.cbtn=cbtn;
     cbtn.onclick=async function(){
       var closing=reg.q.status!=="closed";cbtn.disabled=true;
@@ -2441,7 +2441,7 @@ function openFull(reg){
   var foot=el("div","tkf-f");
   foot.appendChild(reg.inp);foot.appendChild(reg.msg);
   if(reg.admin){var br=el("div");br.style.cssText="display:flex;gap:8px;margin-top:8px";br.appendChild(reg.cbtn);br.appendChild(reg.del);foot.appendChild(br)}
-  else if(reg.note)foot.appendChild(reg.note);
+  if(reg.note)foot.appendChild(reg.note);
   f.appendChild(hd);f.appendChild(reg.box);f.appendChild(foot);
   f.classList.add("on");document.documentElement.style.overflow="hidden";
   reg.first=true;draw(reg);
