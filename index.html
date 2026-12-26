@@ -250,6 +250,18 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .tgl{position:relative;width:48px;height:28px;flex:none;border-radius:999px;background:var(--line);border:0;transition:background .2s}
 .tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--tx);transition:transform .2s}
 .tgl.on{background:var(--g)}.tgl.on::after{transform:translateX(20px);background:#06140e}
+
+.tk-st.cl{background:transparent;color:var(--mut);border-color:var(--line)}
+.tk-top{font-size:12px;color:var(--mut)}
+.cthr{margin-top:12px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.cb{max-width:84%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.cb b{display:block;font-size:11px;margin-bottom:2px;opacity:.75}
+.cb small{display:block;margin-top:4px;font-size:11px;opacity:.65}
+.cb.me{align-self:flex-end;background:var(--g);color:#06140e;border-bottom-right-radius:4px}
+.cb.you{align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line);border-bottom-left-radius:4px}
+.cin{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
+.cin textarea{flex:1;min-width:0;box-sizing:border-box;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:8px 10px;font:inherit;font-size:14px}
+.cclosed{display:none;margin-top:10px;color:var(--mut);font-size:13px}
 </style>
 <style>.lc{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;text-align:left;color:var(--tx);border:1px solid var(--line);background:var(--panel)}.lc .sc-tx b{font-weight:700}</style>
 <style>/*nova-menu-css*/
@@ -2259,77 +2271,149 @@ function parse(body){
 }
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 
+/* ---------- canli sohbet ortak parcalar ---------- */
+var regs=[];
+function ftime(d){return new Date(d).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function bubble(who,txt,when,me){
+  var w=el("div","cb "+(me?"me":"you"));w.appendChild(el("b",null,who));w.appendChild(el("span",null,txt));w.appendChild(el("small",null,ftime(when)));return w;
+}
+function draw(reg){
+  var box=reg.box,near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  box.textContent="";
+  var p=parse(reg.q.body);
+  box.appendChild(bubble(reg.admin?"Kullanıcı":"Sen",p.text||"(açıklama yazılmadı)",reg.q.created_at,!reg.admin));
+  reg.msgs.forEach(function(m){
+    var me=reg.admin?!!m.from_admin:!m.from_admin;
+    box.appendChild(bubble(m.from_admin?(reg.admin&&me?"Sen (destek)":"Destek ekibi"):(reg.admin?"Kullanıcı":"Sen"),m.body,m.created_at,me));
+  });
+  var closed=reg.q.status==="closed";
+  reg.st.textContent=closed?"Kapalı":(reg.msgs.some(function(m){return m.from_admin})?"Açık · yanıtlandı":"Açık · yanıt bekleniyor");
+  reg.st.className="tk-st"+(closed?" cl":"");
+  if(reg.inp){reg.inp.style.display=closed&&!reg.admin?"none":"";}
+  if(reg.note)reg.note.style.display=closed&&!reg.admin?"block":"none";
+  if(reg.cbtn)reg.cbtn.textContent=closed?"Yeniden aç":"Talebi kapat";
+  if(near||reg.first){box.scrollTop=box.scrollHeight;reg.first=false}
+}
+async function send(reg,text,btn){
+  var db=window.novaDb;if(!db)return false;
+  if(!text){return false}
+  if(btn)btn.disabled=true;
+  try{
+    var s=await db.auth.getSession();var uid=s.data&&s.data.session&&s.data.session.user.id;
+    var r=await db.from("support_messages").insert({ticket_id:reg.q.id,body:text.slice(0,1000),from_admin:reg.admin,sender_id:uid}).select("*").single();
+    if(btn)btn.disabled=false;
+    if(r.error){reg.msg.textContent="Gönderilemedi: "+r.error.message+" (destek-sohbet.sql çalıştırıldı mı?)";return false}
+    reg.msg.textContent="";reg.msgs.push(r.data);draw(reg);return true;
+  }catch(e){if(btn)btn.disabled=false;reg.msg.textContent="İnternet bağlantısı yok, tekrar dene.";return false}
+}
+function composer(reg,extra){
+  var wrap=el("div","cin");
+  var ta=el("textarea","tin");ta.rows=2;ta.maxLength=1000;ta.placeholder=reg.admin?"Kullanıcıya yaz…":"Mesajını yaz…";
+  var go=el("button","btn","Gönder");go.style.cssText="width:auto;flex:none;padding:8px 14px;margin:0;font-size:13px;align-self:flex-end;min-height:0";
+  async function fire(){var t=ta.value.trim();if(!t)return;var ok=await send(reg,t,go);if(ok){ta.value=""}}
+  go.onclick=fire;
+  wrap.appendChild(ta);wrap.appendChild(go);reg.ta=ta;reg.inp=wrap;return wrap;
+}
+async function poll(){
+  var db=window.novaDb;if(!db||!regs.length)return;
+  try{
+    var ids=regs.map(function(r){return r.q.id});
+    var r=await db.from("support_messages").select("*").in("ticket_id",ids).order("created_at",{ascending:true}).limit(1000);
+    if(r.error)return;
+    var by={};(r.data||[]).forEach(function(m){(by[String(m.ticket_id)]=by[String(m.ticket_id)]||[]).push(m)});
+    var q=await db.from("requests").select("id,status").in("id",ids);
+    var st={};(q.data||[]).forEach(function(x){st[String(x.id)]=x.status});
+    regs.forEach(function(reg){
+      var k=String(reg.q.id),ms=by[k]||[],ns=st[k]||reg.q.status;
+      if(ms.length!==reg.msgs.length||ns!==reg.q.status){reg.msgs=ms;reg.q.status=ns;draw(reg)}
+    });
+  }catch(e){}
+}
+
 /* ---------- admin listesi ---------- */
-var card=$("supAdmin"),list=$("supList"),rb=$("supRefresh");
+var card=$("supAdmin"),list=$("supList"),rb=$("supRefresh"),showClosed=false,adminSig="";
 function empty(){if(!list.children.length)list.textContent="Açık destek talebi yok."}
-async function loadAdmin(){
+function anyDraft(){return regs.some(function(r){return r.ta&&r.ta.value.trim()})}
+async function loadAdmin(silent){
   var db=window.novaDb;if(!db||window._as!==true)return;
-  list.textContent="Yükleniyor…";
   var r=await db.from("requests").select("*").like("body","[Destek%").order("created_at",{ascending:false}).limit(50);
-  if(r.error){list.textContent="Yüklenemedi: "+r.error.message;return}
-  var rows=r.data||[];list.textContent="";
-  if(!rows.length){empty();return}
-  rows.forEach(function(q){
+  if(r.error){if(!silent)list.textContent="Yüklenemedi: "+r.error.message;return}
+  var rows=r.data||[];
+  var sig=rows.map(function(q){return q.id+":"+q.status}).join("|")+(showClosed?"c":"o");
+  if(silent&&(sig===adminSig||anyDraft()))return;
+  adminSig=sig;
+  list.textContent="";regs=regs.filter(function(x){return !x.admin});
+  var cb=el("button","btn",showClosed?"Kapalı talepleri gizle":"Kapalı talepleri göster");cb.style.cssText="width:auto;padding:6px 14px;margin:0 0 6px;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-size:13px";
+  cb.onclick=function(){showClosed=!showClosed;loadAdmin()};list.appendChild(cb);
+  var shown=rows.filter(function(q){return showClosed||q.status!=="closed"});
+  if(!shown.length){list.appendChild(el("div",null,"Açık destek talebi yok."))}
+  var ids=shown.map(function(q){return q.id}),by={};
+  if(ids.length){
+    var m=await db.from("support_messages").select("*").in("ticket_id",ids).order("created_at",{ascending:true}).limit(1000);
+    (m.data||[]).forEach(function(x){(by[String(x.ticket_id)]=by[String(x.ticket_id)]||[]).push(x)});
+  }
+  shown.forEach(function(q){
     var no=tno(q),p=parse(q.body);
     var c=el("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
-    var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));h.appendChild(el("span","tk-st",p.topic));
-    var b=el("div","tk-tx",p.text||"(açıklama yazılmadı)");
-    var d=el("small","tk-date",new Date(q.created_at).toLocaleString("tr-TR"));
-    var ta=el("textarea","tin");ta.rows=3;ta.maxLength=600;ta.placeholder="Kullanıcıya yanıtını yaz…";ta.style.cssText="margin-top:10px;width:100%;box-sizing:border-box;resize:vertical";
-    var msg=el("div");msg.style.cssText="margin-top:8px;font-size:13px;min-height:16px;color:var(--mut)";
-    async function send(close,btn){
-      var t=ta.value.trim();
-      if(!t){msg.textContent="Önce yanıtını yaz.";return}
-      btn.disabled=true;msg.textContent="Gönderiliyor…";
-      var n=await db.from("notifications").insert({user_id:q.user_id,body:"Destek yanıtı 💬 ("+no+") "+t+(close?"\n(Talep kapatıldı)":"")});
-      btn.disabled=false;
-      if(n.error){msg.textContent="Hata: "+n.error.message;return}
-      ta.value="";
-      if(close){await db.from("requests").delete().eq("id",q.id);c.remove();empty()}
-      else msg.textContent="Yanıt gönderildi ✓ (talep açık kaldı)";
-    }
-    var a1=el("button","btn","Yanıtla ve kapat");a1.style.marginTop="10px";a1.onclick=function(){send(true,a1)};
-    var a2=el("button","btn","Yanıtla, talep açık kalsın");a2.style.cssText="margin-top:8px;background:var(--panel);color:var(--tx);border:1px solid var(--line)";a2.onclick=function(){send(false,a2)};
-    var del=el("button","danger","Yanıtsız sil");del.style.marginTop="8px";
-    del.onclick=async function(){del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();empty()};
-    [h,b,d,ta,msg,a1,a2,del].forEach(function(x){c.appendChild(x)});list.appendChild(c);
+    var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));var st=el("span","tk-st");h.appendChild(st);h.appendChild(el("span","tk-top",p.topic));
+    var thr=el("div","cthr");
+    var msg=el("div");msg.style.cssText="margin-top:6px;font-size:13px;min-height:16px;color:var(--mut)";
+    var reg={q:q,admin:true,box:thr,st:st,msgs:by[String(q.id)]||[],msg:msg,first:true};
+    var comp=composer(reg);
+    var row=el("div");row.style.cssText="display:flex;gap:8px;margin-top:8px";
+    var cbtn=el("button","btn");cbtn.style.cssText="width:auto;margin:0;padding:8px 14px;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-size:13px";reg.cbtn=cbtn;
+    cbtn.onclick=async function(){
+      var closing=reg.q.status!=="closed";cbtn.disabled=true;
+      var t=reg.ta.value.trim();if(closing&&t){var ok=await send(reg,t,null);if(ok)reg.ta.value=""}
+      var u=await db.from("requests").update({status:closing?"closed":"open"}).eq("id",q.id).select("id");
+      cbtn.disabled=false;
+      if(u.error||!u.data||!u.data.length){msg.textContent="Durum değişmedi: "+(u.error?u.error.message:"yetki yok")+" (destek-sohbet.sql çalıştırıldı mı?)";return}
+      reg.q.status=closing?"closed":"open";draw(reg);
+      if(closing&&!showClosed){setTimeout(function(){c.remove();regs=regs.filter(function(x){return x!==reg});if(!list.querySelector(".cthr"))loadAdmin()},600)}
+    };
+    var del=el("button","danger","Sil");del.style.cssText="width:auto;margin:0;padding:8px 14px;font-size:13px";
+    del.onclick=async function(){if(!confirm("Bu talep ve mesajları silinsin mi?"))return;del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();regs=regs.filter(function(x){return x!==reg})};
+    row.appendChild(cbtn);row.appendChild(del);
+    [h,thr,comp,msg,row].forEach(function(x){c.appendChild(x)});list.appendChild(c);
+    regs.push(reg);draw(reg);
   });
 }
 function shAdmin(){var a=window._as===true;if(card)card.style.display=a?"":"none";if(a)loadAdmin()}
 var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;shAdmin();return r};
-if(rb)rb.addEventListener("click",loadAdmin);
+if(rb)rb.addEventListener("click",function(){loadAdmin()});
 
-/* ---------- kullanıcının kendi talepleri ---------- */
-var box=$("myTickets");
-async function myTickets(){
+/* ---------- kullanıcının kendi talepleri (canli sohbet) ---------- */
+var box=$("myTickets"),mySig="";
+async function myTickets(silent){
   var db=window.novaDb;if(!db||!box)return;
   try{
     var s=await db.auth.getSession();var uid=s.data&&s.data.session&&s.data.session.user.id;
-    if(!uid){box.textContent="";return}
+    if(!uid){box.textContent="";regs=regs.filter(function(x){return x.admin});mySig="";return}
     var r=await db.from("requests").select("*").eq("user_id",uid).like("body","[Destek%").order("created_at",{ascending:false}).limit(10);
-    if(r.error||!r.data||!r.data.length){box.textContent="";return}
-    var n=await db.from("notifications").select("body,created_at").eq("user_id",uid).like("body","Destek yanıtı%").order("created_at",{ascending:false}).limit(60);
-    var reps=(n.data||[]);
-    box.textContent="";
-    r.data.forEach(function(q){
+    if(r.error||!r.data||!r.data.length){box.textContent="";regs=regs.filter(function(x){return x.admin});mySig="";return}
+    var week=Date.now()-7*864e5;
+    var rows=r.data.filter(function(q){return q.status!=="closed"||new Date(q.created_at).getTime()>week});
+    var sig=rows.map(function(q){return q.id+":"+q.status}).join("|");
+    if(silent&&sig===mySig)return;
+    if(silent&&regs.some(function(x){return !x.admin&&x.ta&&x.ta.value.trim()}))return;
+    mySig=sig;box.textContent="";regs=regs.filter(function(x){return x.admin});
+    var by={};
+    if(rows.length){
+      var m=await db.from("support_messages").select("*").in("ticket_id",rows.map(function(q){return q.id})).order("created_at",{ascending:true}).limit(1000);
+      (m.data||[]).forEach(function(x){(by[String(x.ticket_id)]=by[String(x.ticket_id)]||[]).push(x)});
+    }
+    rows.forEach(function(q){
       var no=tno(q),p=parse(q.body);
-      var mine=reps.filter(function(x){return x.body.indexOf("("+no+")")>=0});
       var c=el("div","card tk");c.style.marginBottom="16px";
-      c.appendChild(el("div","tk-eb","AKTİF DESTEK TALEBİN"));
-      var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));h.appendChild(el("span","tk-st",mine.length?"Yanıtlandı":"Açık · yanıt bekleniyor"));c.appendChild(h);
+      c.appendChild(el("div","tk-eb",q.status==="closed"?"KAPANAN DESTEK TALEBİN":"AKTİF DESTEK TALEBİN"));
+      var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));var st=el("span","tk-st");h.appendChild(st);c.appendChild(h);
       c.appendChild(el("div","tk-topic","Konu: "+p.topic));
-      var full=p.text||"(açıklama yazılmadı)";
-      var short=full.length>70?full.slice(0,70).replace(/\s+\S*$/,"")+"…":full;
-      var tx=el("div","tk-tx",short);c.appendChild(tx);
-      if(full.length>70){var mo=el("span","tk-more","Devamını gör");var open=false;mo.onclick=function(){open=!open;tx.textContent=open?full:short;mo.textContent=open?"Daha az göster":"Devamını gör"};c.appendChild(mo)}
-      mine.slice(0,3).forEach(function(x){
-        var rp=el("div","tk-rep");rp.appendChild(el("b",null,"DESTEK EKİBİ YANITI"));
-        rp.appendChild(el("div",null,x.body.replace(/^Destek yanıtı 💬\s*(\(#\d+\)\s*)?/,"")));
-        rp.appendChild(el("small",null,new Date(x.created_at).toLocaleString("tr-TR")));
-        c.appendChild(rp);
-      });
-      c.appendChild(el("small","tk-date","Açılış: "+new Date(q.created_at).toLocaleString("tr-TR")));
-      box.appendChild(c);
+      var thr=el("div","cthr");c.appendChild(thr);
+      var msg=el("div");msg.style.cssText="margin-top:6px;font-size:13px;min-height:16px;color:var(--mut)";
+      var reg={q:q,admin:false,box:thr,st:st,msgs:by[String(q.id)]||[],msg:msg,first:true};
+      var comp=composer(reg);c.appendChild(comp);c.appendChild(msg);
+      var note=el("div","cclosed","Bu talep kapatıldı. Yeni bir sorunun varsa aşağıdan yeni talep aç.");reg.note=note;c.appendChild(note);
+      box.appendChild(c);regs.push(reg);draw(reg);
     });
   }catch(e){}
 }
@@ -2357,13 +2441,22 @@ if(go){
 }
 
 /* ---------- sekme geçişi ---------- */
-var timer=null;
+var timer=null,tick=0;
+function stopT(){if(timer){clearInterval(timer);timer=null}}
+function startT(){
+  stopT();tick=0;
+  timer=setInterval(function(){
+    tick++;poll();
+    if(tick%5===0){myTickets(true);if(window._as===true)loadAdmin(true)}
+  },4000);
+}
 document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){
   var on=b.dataset.v==="support";vs.classList.toggle("on",on);
-  if(timer){clearInterval(timer);timer=null}
-  if(on){vh.classList.remove("on");setTimeout(function(){shAdmin();myTickets()},50);timer=setInterval(myTickets,20000)}
+  stopT();
+  if(on){vh.classList.remove("on");setTimeout(function(){shAdmin();myTickets()},50);startT()}
 })});
-var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on");if(timer){clearInterval(timer);timer=null}});
+var os=document.getElementById("openSettings");if(os)os.addEventListener("click",function(){vs.classList.remove("on");stopT()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&vs.classList.contains("on")){poll();myTickets(true)}});
 shAdmin();
 })();
 </script>
