@@ -273,6 +273,11 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .tkf-t{flex:1;min-width:0}.tkf-t b{display:block;font-size:16px;color:var(--tx)}.tkf-t small{color:var(--mut)}
 #tkFull .cthr.full{flex:1;max-height:none;margin:0;padding:14px}
 .tkf-f{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+
+.cb-ed{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;opacity:.8;text-decoration:underline;cursor:pointer}
+.cb-ta{width:100%;box-sizing:border-box;margin-top:4px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:inherit;padding:6px 8px;font:inherit;font-size:14px;resize:vertical}
+.cb-bar{display:flex;gap:6px;margin-top:6px}
+.cb-bar button{border:0;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(0,0,0,.3);color:inherit}
 </style>
 <style>.lc{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;text-align:left;color:var(--tx);border:1px solid var(--line);background:var(--panel)}.lc .sc-tx b{font-weight:700}</style>
 <style>/*nova-menu-css*/
@@ -2289,8 +2294,29 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 /* ---------- canli sohbet ortak parcalar ---------- */
 var regs=[];
 function ftime(d){return new Date(d).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
-function bubble(who,txt,when,me){
-  var w=el("div","cb "+(me?"me":"you"));w.appendChild(el("b",null,who));w.appendChild(el("span",null,txt));w.appendChild(el("small",null,ftime(when)));return w;
+function bubble(who,txt,when,me,m,reg){
+  var w=el("div","cb "+(me?"me":"you"));w.appendChild(el("b",null,who));var tx=el("span",null,txt);w.appendChild(tx);
+  var sm=el("small",null,ftime(when)+(m&&m.edited?" · düzenlendi":""));w.appendChild(sm);
+  if(m&&m.from_admin&&reg&&reg.admin&&window._as===true){
+    var ed=el("a","cb-ed","Düzenle");
+    ed.onclick=function(ev){
+      ev.stopPropagation();reg.editing=true;
+      var ta=el("textarea","cb-ta");ta.value=m.body;ta.maxLength=1000;ta.rows=3;
+      var ok=el("button","cb-ok","Kaydet"),no=el("button","cb-no","Vazgeç");
+      var bar=el("div","cb-bar");bar.appendChild(ok);bar.appendChild(no);
+      tx.replaceWith(ta);ed.remove();sm.replaceWith(bar);ta.focus();
+      no.onclick=function(){reg.editing=false;draw(reg)};
+      ok.onclick=async function(){
+        var t=ta.value.trim();if(!t)return;ok.disabled=true;
+        var u;try{u=await window.novaDb.from("support_messages").update({body:t,edited:true}).eq("id",m.id).select("id")}catch(e){u={error:{message:"İnternet bağlantısı yok."}}}
+        ok.disabled=false;
+        if(u.error||!u.data||!u.data.length){alert("Düzenlenemedi: "+(u.error?u.error.message:"yetki yok")+" (destek-duzenle.sql çalıştırıldı mı?)");return}
+        m.body=t;m.edited=true;reg.editing=false;draw(reg);
+      };
+    };
+    w.appendChild(ed);
+  }
+  return w;
 }
 function draw(reg){
   var box=reg.box,near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
@@ -2299,7 +2325,7 @@ function draw(reg){
   box.appendChild(bubble(reg.admin?"Kullanıcı":"Sen",p.text||"(açıklama yazılmadı)",reg.q.created_at,!reg.admin));
   reg.msgs.forEach(function(m){
     var me=reg.admin?!!m.from_admin:!m.from_admin;
-    box.appendChild(bubble(m.from_admin?(reg.admin&&me?"Sen (destek)":"Destek ekibi"):(reg.admin?"Kullanıcı":"Sen"),m.body,m.created_at,me));
+    box.appendChild(bubble(m.from_admin?(reg.admin&&me?"Sen (destek)":"Destek ekibi"):(reg.admin?"Kullanıcı":"Sen"),m.body,m.created_at,me,m,reg));
   });
   var closed=reg.q.status==="closed";
   var stt=closed?"Kapalı":(reg.msgs.some(function(m){return m.from_admin})?"Açık · yanıtlandı":"Açık · yanıt bekleniyor");
@@ -2341,7 +2367,9 @@ async function poll(){
     var st={};(q.data||[]).forEach(function(x){st[String(x.id)]=x.status});
     regs.forEach(function(reg){
       var k=String(reg.q.id),ms=by[k]||[],ns=st[k]||reg.q.status;
-      if(ms.length!==reg.msgs.length||ns!==reg.q.status){reg.msgs=ms;reg.q.status=ns;draw(reg)}
+      var sg=function(a){return a.map(function(x){return x.id+(x.edited?"e":"")+x.body.length}).join(",")};
+      if(reg.editing)return;
+      if(ms.length!==reg.msgs.length||ns!==reg.q.status||sg(ms)!==sg(reg.msgs)){reg.msgs=ms;reg.q.status=ns;draw(reg)}
     });
   }catch(e){}
 }
@@ -2356,7 +2384,7 @@ async function loadAdmin(silent){
   if(r.error){if(!silent)list.textContent="Yüklenemedi: "+r.error.message;return}
   var rows=r.data||[];
   var sig=rows.map(function(q){return q.id+":"+q.status}).join("|")+(showClosed?"c":"o");
-  if(silent&&(sig===adminSig||anyDraft()))return;
+  if(silent&&(sig===adminSig||anyDraft()||fullReg))return;
   adminSig=sig;
   list.textContent="";regs=regs.filter(function(x){return !x.admin});
   var cb=el("button","btn",showClosed?"Kapalı talepleri gizle":"Kapalı talepleri göster");cb.style.cssText="width:auto;padding:6px 14px;margin:0 0 6px;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-size:13px";
@@ -2412,7 +2440,8 @@ function openFull(reg){
   reg.box.classList.add("full");
   var foot=el("div","tkf-f");
   foot.appendChild(reg.inp);foot.appendChild(reg.msg);
-  var br=el("div");br.style.cssText="display:flex;gap:8px;margin-top:8px";br.appendChild(reg.cbtn);br.appendChild(reg.del);foot.appendChild(br);
+  if(reg.admin){var br=el("div");br.style.cssText="display:flex;gap:8px;margin-top:8px";br.appendChild(reg.cbtn);br.appendChild(reg.del);foot.appendChild(br)}
+  else if(reg.note)foot.appendChild(reg.note);
   f.appendChild(hd);f.appendChild(reg.box);f.appendChild(foot);
   f.classList.add("on");document.documentElement.style.overflow="hidden";
   reg.first=true;draw(reg);
@@ -2433,7 +2462,7 @@ async function myTickets(silent){
     var week=Date.now()-7*864e5;
     var rows=r.data.filter(function(q){return q.status!=="closed"||new Date(q.created_at).getTime()>week});
     var sig=rows.map(function(q){return q.id+":"+q.status}).join("|");
-    if(silent&&sig===mySig)return;
+    if(silent&&(sig===mySig||fullReg))return;
     if(silent&&regs.some(function(x){return !x.admin&&x.ta&&x.ta.value.trim()}))return;
     mySig=sig;box.textContent="";regs=regs.filter(function(x){return x.admin});
     var by={};
@@ -2441,19 +2470,22 @@ async function myTickets(silent){
       var m=await db.from("support_messages").select("*").in("ticket_id",rows.map(function(q){return q.id})).order("created_at",{ascending:true}).limit(1000);
       (m.data||[]).forEach(function(x){(by[String(x.ticket_id)]=by[String(x.ticket_id)]||[]).push(x)});
     }
+    var c=el("div","card tk");c.style.marginBottom="16px";
+    c.appendChild(el("div","tk-eb",rows.some(function(q){return q.status!=="closed"})?"AKTİF DESTEK TALEBİN":"DESTEK TALEBİN"));
     rows.forEach(function(q){
       var no=tno(q),p=parse(q.body);
-      var c=el("div","card tk");c.style.marginBottom="16px";
-      c.appendChild(el("div","tk-eb",q.status==="closed"?"KAPANAN DESTEK TALEBİN":"AKTİF DESTEK TALEBİN"));
-      var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));var st=el("span","tk-st");h.appendChild(st);c.appendChild(h);
-      c.appendChild(el("div","tk-topic","Konu: "+p.topic));
-      var thr=el("div","cthr");c.appendChild(thr);
+      var row=el("div","tkrow");
+      var top=el("div","tkrow-t");top.appendChild(el("span","tk-no",no));top.appendChild(el("span","tk-top",p.topic));var st=el("span","tk-st");top.appendChild(st);
+      var sub=el("div","tkrow-s");row.appendChild(top);row.appendChild(sub);
+      var thr=el("div","cthr");
       var msg=el("div");msg.style.cssText="margin-top:6px;font-size:13px;min-height:16px;color:var(--mut)";
-      var reg={q:q,admin:false,box:thr,st:st,msgs:by[String(q.id)]||[],msg:msg,first:true};
-      var comp=composer(reg);c.appendChild(comp);c.appendChild(msg);
-      var note=el("div","cclosed","Bu talep kapatıldı. Yeni bir sorunun varsa aşağıdan yeni talep aç.");reg.note=note;c.appendChild(note);
-      box.appendChild(c);regs.push(reg);draw(reg);
+      var reg={q:q,admin:false,box:thr,st:st,sub:sub,msgs:by[String(q.id)]||[],msg:msg,first:true,no:no,topic:p.topic};
+      composer(reg);
+      reg.note=el("div","cclosed","Bu talep kapatıldı. Yeni bir sorunun varsa destek sekmesinden yeni talep aç.");
+      row.onclick=function(){openFull(reg)};
+      c.appendChild(row);regs.push(reg);draw(reg);
     });
+    box.appendChild(c);
   }catch(e){}
 }
 
