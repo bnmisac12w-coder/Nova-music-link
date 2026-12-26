@@ -267,7 +267,23 @@ html:not(.pro-on) .tcard .pro{display:none}
 #sharedList .row.editing .ed{order:2}
 .ein{width:100%;box-sizing:border-box;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font-size:14px}
 </style>
-</head>
+<style>/*nova-offline*/#nvo{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0b0b12;color:#fff;text-align:center;font-family:inherit;padding:20px;box-sizing:border-box;overflow:hidden}
+#nvo.on{display:flex}
+#nvo .art{width:min(86vw,340px);height:min(80vw,310px)}#nvo svg{width:100%;height:100%;display:block;overflow:hidden}
+@keyframes nvfl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes nvfl2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(6px) rotate(-3deg)}}
+@keyframes nvtw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes nvsp{0%,60%,100%{opacity:0}70%,90%{opacity:1}}
+#nvo .astro{animation:nvfl 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#nvo .sat{animation:nvfl2 5.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#nvo .st{animation:nvtw 2.4s ease-in-out infinite}#nvo .st.b{animation-delay:.8s}#nvo .st.c{animation-delay:1.5s}
+#nvo .spk{animation:nvsp 2.2s linear infinite}
+#nvo h2{margin:22px 24px 6px;font-size:22px;font-weight:700;color:#fff}
+#nvo p{color:#9a9ab0;margin:0 28px 6px;font-size:15px;line-height:1.4}
+#nvo .chk{font-size:13px;color:#6f6f86;margin:2px 0 20px}
+#nvo button{border:0;font:inherit;font-weight:700;border-radius:999px;padding:13px 26px;font-size:15px;cursor:pointer}
+#nvoLm{background:#34c58e;color:#06140e;margin-bottom:12px}#nvoHide{background:none;color:#5aa9ff}
+</style></head>
 <body>
 
 <header>
@@ -2403,7 +2419,7 @@ document.getElementById("sharedList").addEventListener("click",async function(e)
   var nt=row.querySelector("#edT").value.trim(),na=row.querySelector("#edA").value.trim();
   if(!nt){alert("Şarkı adı boş olamaz.");return}
   b.disabled=true;b.textContent="Kaydediliyor…";
-  var r=await window.novaDb.from("songs").update({title:nt,artist:na}).eq("song_key",id).select("song_key");
+  var r;try{r=await window.novaDb.from("songs").update({title:nt,artist:na}).eq("song_key",id).select("song_key")}catch(er){r={error:{message:"İnternet bağlantısı yok, tekrar dene."}}}
   if(r.error||!r.data||!r.data.length){alert("Kaydedilemedi: "+(r.error?r.error.message:"yetki yok. Supabase'de sarki-duzenle.sql dosyasını çalıştır."));b.disabled=false;b.textContent="Kaydet";return}
   item.name=nt;item.artist=na;
   (L.add||[]).forEach(function(x){if(x.id===id){x.name=nt;x.artist=na}});
@@ -2414,5 +2430,109 @@ document.getElementById("sharedList").addEventListener("click",async function(e)
 try{window.renderSharedManage()}catch(e){}
 })();
 </script>
-</body>
+<div id="nvo"><div class="art"><svg viewBox="0 0 340 310" xmlns="http://www.w3.org/2000/svg" aria-label="Kopan uydu ve omuz silken astronot">
+  <defs>
+    <radialGradient id="nE" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#8f63f0"/><stop offset="1" stop-color="#4a2aa6"/></radialGradient>
+    <linearGradient id="nP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38e0f5"/><stop offset="1" stop-color="#1485b8"/></linearGradient>
+    <linearGradient id="nB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f8"/><stop offset="1" stop-color="#c9ccd6"/></linearGradient>
+    <linearGradient id="nV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2a5a"/><stop offset="1" stop-color="#12112b"/></linearGradient>
+  </defs>
+  <!-- yıldızlar -->
+  <g fill="#c4b5fd">
+    <circle class="st" cx="30" cy="40" r="2"/><circle class="st b" cx="300" cy="26" r="2.2"/><circle class="st c" cx="324" cy="150" r="1.8"/>
+    <circle class="st b" cx="14" cy="150" r="1.6"/><circle class="st" cx="170" cy="14" r="1.6"/><circle class="st c" cx="250" cy="96" r="1.4"/>
+    <path class="st b" d="M62 96 l2.5 7 l7 2.5 l-7 2.5 l-2.5 7 l-2.5 -7 l-7 -2.5 l7 -2.5z"/>
+  </g>
+  <!-- dünya -->
+  <circle cx="170" cy="262" r="118" fill="url(#nE)"/>
+  <path d="M96 196 q22 -24 52 -14 q16 12 2 30 q-18 12 -34 6 q-26 2 -20 -22z" fill="#a98bf7" opacity=".85"/>
+  <path d="M196 214 q30 -10 44 8 q4 26 -16 38 q-22 4 -28 -18 q-6 -14 0 -28z" fill="#a98bf7" opacity=".85"/>
+  <path d="M60 262 q16 -10 30 0 q4 14 -12 18 q-16 -2 -18 -18z" fill="#a98bf7" opacity=".7"/>
+  <path d="M52 232 A118 118 0 0 1 150 148" stroke="#fff" stroke-opacity=".18" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- UYDU (sağ üst) -->
+  <g class="sat"><g transform="translate(246 70) rotate(-18)">
+    <!-- anten -->
+    <path d="M0 -26 V-42" stroke="#cbd0dc" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-45" r="4" fill="#ff5d73"/>
+    <!-- sol güneş paneli -->
+    <g>
+      <rect x="-86" y="-15" width="62" height="30" rx="3" fill="url(#nP)" stroke="#0e5f86" stroke-width="1.5"/>
+      <path d="M-65 -15 V15 M-45 -15 V15 M-86 0 H-24" stroke="#0e5f86" stroke-width="1.2"/>
+      <path d="M-24 0 H-14" stroke="#9aa3b5" stroke-width="4"/>
+    </g>
+    <!-- sağ panel: kopmuş, havada -->
+    <g transform="translate(78 30) rotate(24)">
+      <rect x="-31" y="-15" width="62" height="30" rx="3" fill="url(#nP)" stroke="#0e5f86" stroke-width="1.5"/>
+      <path d="M-10 -15 V15 M10 -15 V15 M-31 0 H31" stroke="#0e5f86" stroke-width="1.2"/>
+      <path d="M-31 -15 l8 12 l-6 6 l8 9" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linejoin="round"/>
+    </g>
+    <path d="M24 0 H36" stroke="#9aa3b5" stroke-width="4"/>
+    <!-- gövde -->
+    <rect x="-24" y="-26" width="48" height="52" rx="9" fill="url(#nB)" stroke="#8f95a6" stroke-width="1.5"/>
+    <rect x="-24" y="-6" width="48" height="12" fill="#aab0c0"/>
+    <circle cx="0" cy="0" r="9" fill="#1c1b3a" stroke="#cbd0dc" stroke-width="2"/>
+    <circle cx="-2.5" cy="-2.5" r="3" fill="#7c7ff0" opacity=".7"/>
+    <rect x="-17" y="-20" width="9" height="4" rx="2" fill="#34c58e"/>
+    <!-- çanak anten -->
+    <path d="M-12 26 q12 22 24 0z" fill="#e6e8ef" stroke="#8f95a6" stroke-width="1.3"/>
+    <path d="M0 26 V34" stroke="#8f95a6" stroke-width="2"/>
+    <!-- sinyal yok -->
+    <g transform="translate(0 52)" stroke="#ff5d73" stroke-width="2.6" stroke-linecap="round" fill="none">
+      <path d="M-12 -4 q12 -10 24 0" opacity=".45"/><path d="M-7 1 q7 -6 14 0" opacity=".75"/>
+      <circle cx="0" cy="6" r="1.4" fill="#ff5d73"/><path d="M-14 12 L14 -12"/>
+    </g>
+    <!-- kıvılcımlar -->
+    <g class="spk" stroke="#ffe27a" stroke-width="2.4" stroke-linecap="round">
+      <path d="M30 -10 l10 -8 M36 4 l12 -2 M26 -22 l3 -11"/>
+    </g>
+  </g></g>
+
+  <!-- ASTRONOT (sol alt): omuz silkiyor -->
+  <g class="astro"><g transform="translate(92 214)">
+    <!-- oksijen tankı -->
+    <rect x="-27" y="-30" width="54" height="58" rx="13" fill="#b9bdcb"/>
+    <!-- bacaklar -->
+    <rect x="-17" y="20" width="14" height="34" rx="7" fill="#e3e5ec"/>
+    <rect x="3" y="20" width="14" height="34" rx="7" fill="#e3e5ec"/>
+    <rect x="-20" y="46" width="19" height="12" rx="6" fill="#7c7ff0"/>
+    <rect x="1" y="46" width="19" height="12" rx="6" fill="#7c7ff0"/>
+    <!-- gövde -->
+    <rect x="-22" y="-26" width="44" height="52" rx="16" fill="url(#nB)"/>
+    <rect x="-11" y="-12" width="22" height="16" rx="4" fill="#232245"/>
+    <circle cx="-5" cy="-4" r="2.6" fill="#34c58e"/><circle cx="2" cy="-4" r="2.6" fill="#ff5d73"/><circle cx="8" cy="-4" r="2.6" fill="#ffe27a"/>
+    <rect x="-9" y="9" width="18" height="4" rx="2" fill="#9ca3b5"/>
+    <!-- kollar: omuz silkme, avuçlar yukarı -->
+    <path d="M-19 -14 Q-44 -8 -42 -34" stroke="#f1f2f6" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <path d="M19 -14 Q44 -8 42 -34" stroke="#f1f2f6" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <circle cx="-42" cy="-40" r="9" fill="#7c7ff0"/><circle cx="42" cy="-40" r="9" fill="#7c7ff0"/>
+    <!-- kask -->
+    <circle cx="0" cy="-48" r="29" fill="url(#nB)" stroke="#aeb3c4" stroke-width="1.5"/>
+    <rect x="-20" y="-60" width="40" height="30" rx="15" fill="url(#nV)"/>
+    <path d="M-14 -56 q6 -5 14 -4" stroke="#fff" stroke-opacity=".55" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <!-- yüz: şaşkın -->
+    <circle cx="-6" cy="-45" r="2.2" fill="#9cf2ff"/><circle cx="6" cy="-45" r="2.2" fill="#9cf2ff"/>
+    <path d="M-5 -38 q5 -3 10 0" stroke="#9cf2ff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <!-- anten kask üstü -->
+    <path d="M18 -72 l6 -9" stroke="#aeb3c4" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="-83" r="2.6" fill="#34c58e"/>
+  </g></g>
+  <!-- soru işareti -->
+  <text x="150" y="150" font-size="38" font-weight="800" fill="#fff" fill-opacity=".92" font-family="system-ui,sans-serif">?</text>
+</svg></div><h2>Bağlantı koptu</h2><p>Uydu sinyali kaybetti. İnternet gelince otomatik devam ederiz.</p><div class="chk" id="nvoChk">İnternet aranıyor…</div><button id="nvoLm" style="display:none">CİHAZDAKİ MÜZİKLERİM</button><button id="nvoHide">ŞİMDİLİK GİZLE</button></div><script>/*nova-offline*/(function(){
+  var o=document.getElementById("nvo"),chk=document.getElementById("nvoChk"),lm=document.getElementById("nvoLm"),hid=false,n=0,busy=false,fails=0;
+  try{if(window.NovaAndroid&&NovaAndroid.openLocal)lm.style.display=""}catch(e){}
+  lm.onclick=function(){try{NovaAndroid.openLocal()}catch(e){}};
+  document.getElementById("nvoHide").onclick=function(){hid=true;o.classList.remove("on")};
+  function show(){if(!hid)o.classList.add("on")}
+  function up(){hid=false;fails=0;o.classList.remove("on")}
+  function check(){
+    if(busy)return;busy=true;
+    var done=function(ok){busy=false;if(ok){up()}else{fails++;n++;chk.textContent="İnternet yok. 10 saniyede bir tekrar bakıyorum ("+n+")";if(fails>=2||navigator.onLine===false)show()}};
+    try{var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);
+      fetch("version.json?t="+Date.now(),{cache:"no-store",signal:c.signal}).then(function(r){clearTimeout(t);done(true)},function(){clearTimeout(t);done(false)})}catch(e){done(true)}
+  }
+  window.addEventListener("offline",function(){setTimeout(check,800)});
+  window.addEventListener("online",check);
+  setInterval(check,10000);
+})();</script></body>
 </html>
