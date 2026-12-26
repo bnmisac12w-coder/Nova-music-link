@@ -261,6 +261,10 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 #pmRows .srow:first-child{border-top:0}
 html:not(.pro-on) .tcard .pro{display:none}
 .ed{font-size:12px;font-weight:600;color:var(--g);padding:6px 10px;border:1px solid var(--line);border-radius:999px;margin-right:6px}
+#sharedList .danger{font-size:12px;font-weight:600;padding:6px 12px;width:auto;min-width:0;flex:none;border-radius:999px}
+#sharedList .row.editing{flex-wrap:wrap;row-gap:8px}
+#sharedList .row.editing .t{order:3;flex:1 1 100%;min-width:0}
+#sharedList .row.editing .ed{order:2}
 .ein{width:100%;box-sizing:border-box;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:8px 10px;font-size:14px}
 </style>
 </head>
@@ -2390,7 +2394,7 @@ document.getElementById("sharedList").addEventListener("click",async function(e)
   if(b.hasAttribute("data-shared-cancel")){window.renderSharedManage();return}
   if(b.hasAttribute("data-shared-ed")){
     var tbox=row.querySelector(".t");
-    tbox.innerHTML='<input class="ein" id="edT" maxlength="160" placeholder="Şarkı adı"><input class="ein" id="edA" maxlength="120" placeholder="Sanatçı">';
+    row.classList.add("editing");tbox.innerHTML='<input class="ein" id="edT" maxlength="160" placeholder="Şarkı adı"><input class="ein" id="edA" maxlength="120" placeholder="Sanatçı">';
     tbox.querySelector("#edT").value=item.name||"";tbox.querySelector("#edA").value=item.artist||"";
     b.outerHTML='<button class="ed" data-shared-save="'+esc(id)+'">Kaydet</button>';
     var dl=row.querySelector("[data-shared-del]");if(dl)dl.outerHTML='<button class="ed" data-shared-cancel="1">Vazgeç</button>';
