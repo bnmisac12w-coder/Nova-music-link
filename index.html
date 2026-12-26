@@ -262,6 +262,17 @@ html[data-theme=lavanta]::before{background:radial-gradient(90% 45% at 100% 0%,r
 .cin{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
 .cin textarea{flex:1;min-width:0;box-sizing:border-box;resize:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:8px 10px;font:inherit;font-size:14px}
 .cclosed{display:none;margin-top:10px;color:var(--mut);font-size:13px}
+
+.tkrow{border-top:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.tkrow-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tkrow-s{margin-top:4px;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tkFull{position:fixed;inset:0;z-index:9000;background:var(--bg,#0b0f0d);display:none;flex-direction:column}
+#tkFull.on{display:flex}
+.tkf-h{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+.tkf-b{background:none;border:0;color:var(--g);font-weight:700;font-size:15px;padding:6px 4px;cursor:pointer}
+.tkf-t{flex:1;min-width:0}.tkf-t b{display:block;font-size:16px;color:var(--tx)}.tkf-t small{color:var(--mut)}
+#tkFull .cthr.full{flex:1;max-height:none;margin:0;padding:14px}
+.tkf-f{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 </style>
 <style>.lc{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;text-align:left;color:var(--tx);border:1px solid var(--line);background:var(--panel)}.lc .sc-tx b{font-weight:700}</style>
 <style>/*nova-menu-css*/
@@ -521,22 +532,26 @@ const norm=r=>({id:r.id,name:r.title,artist:r.user&&r.user.name||'',art:r.artwor
 const clean=a=>(a||[]).filter(r=>r&&r.id&&r.is_streamable!==false).map(norm);
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
 const trending=async()=>clean((await getJSON(API+'/tracks/trending?time=week&limit=25&app_name=NOVA')).data).filter(t=>!t.name.toLowerCase().includes('140 mix'));
+const nz=x=>String(x||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9\u0400-\u04ff\u0600-\u06ff]+/g,' ').trim();
 const search=async q=>{
-  const term=String(q||'').toLocaleLowerCase('tr-TR');
-  const matches=t=>
-    String(t.name||'').toLocaleLowerCase('tr-TR').includes(term) ||
-    String(t.artist||'').toLocaleLowerCase('tr-TR').includes(term);
-  const local=[...(L.add||[]),...(L.new||[])].filter(matches);
-  let remote=[];
-  try{
-    remote=clean((await getJSON(API+'/tracks/search?limit=25&app_name=NOVA&query='+encodeURIComponent(q))).data);
-  }catch(e){}
-  const seen=new Set();
-  return local.concat(remote).filter(t=>{
-    if(!t||!t.id||seen.has(t.id))return false;
-    seen.add(t.id);
-    return true;
-  });
+  const toks=nz(q).split(' ').filter(Boolean);
+  if(!toks.length)return [];
+  const hay=t=>nz((t.name||'')+' '+(t.artist||''));
+  const score=t=>{const h=hay(t);let n=0;toks.forEach(w=>{if(h.indexOf(w)>=0)n++});return n};
+  const local=[...(L.add||[]),...(L.new||[])].filter(t=>score(t)===toks.length);
+  const qs=[String(q||'').trim()];
+  if(toks.length>1){
+    qs.push(toks.slice().reverse().join(' '));
+    toks.slice().sort((x,y)=>y.length-x.length).slice(0,3).forEach(w=>{if(w.length>1)qs.push(w)});
+  }
+  const uq=qs.filter((x,i)=>x&&qs.indexOf(x)===i);
+  const got=await Promise.all(uq.map(x=>getJSON(API+'/tracks/search?limit=40&app_name=NOVA&query='+encodeURIComponent(x)).then(r=>clean(r.data)).catch(()=>[])));
+  const seen=new Set(),all=[];
+  local.concat(...got).forEach(t=>{if(t&&t.id&&!seen.has(t.id)){seen.add(t.id);all.push(t)}});
+  const sc=new Map(all.map(t=>[t.id,score(t)]));
+  const full=all.filter(t=>sc.get(t.id)===toks.length);
+  const part=all.filter(t=>sc.get(t.id)>0&&sc.get(t.id)<toks.length);
+  return full.concat(part).slice(0,60);
 };
 
 const cur=()=>queue[idx];
@@ -2287,8 +2302,9 @@ function draw(reg){
     box.appendChild(bubble(m.from_admin?(reg.admin&&me?"Sen (destek)":"Destek ekibi"):(reg.admin?"Kullanıcı":"Sen"),m.body,m.created_at,me));
   });
   var closed=reg.q.status==="closed";
-  reg.st.textContent=closed?"Kapalı":(reg.msgs.some(function(m){return m.from_admin})?"Açık · yanıtlandı":"Açık · yanıt bekleniyor");
-  reg.st.className="tk-st"+(closed?" cl":"");
+  var stt=closed?"Kapalı":(reg.msgs.some(function(m){return m.from_admin})?"Açık · yanıtlandı":"Açık · yanıt bekleniyor");
+  [reg.st,reg.st2].forEach(function(e){if(e){e.textContent=stt;e.className="tk-st"+(closed?" cl":"")}});
+  if(reg.sub){var lm=reg.msgs.length?reg.msgs[reg.msgs.length-1]:null;reg.sub.textContent=lm?((lm.from_admin?"Sen: ":"")+lm.body):(p.text||"(açıklama yazılmadı)")}
   if(reg.inp){reg.inp.style.display=closed&&!reg.admin?"none":"";}
   if(reg.note)reg.note.style.display=closed&&!reg.admin?"block":"none";
   if(reg.cbtn)reg.cbtn.textContent=closed?"Yeniden aç":"Talebi kapat";
@@ -2354,13 +2370,14 @@ async function loadAdmin(silent){
   }
   shown.forEach(function(q){
     var no=tno(q),p=parse(q.body);
-    var c=el("div");c.style.cssText="border-top:1px solid var(--line);padding:12px 0";
-    var h=el("div","tk-h");h.appendChild(el("span","tk-no","Bilet "+no));var st=el("span","tk-st");h.appendChild(st);h.appendChild(el("span","tk-top",p.topic));
+    var row=el("div","tkrow");
+    var top=el("div","tkrow-t");top.appendChild(el("span","tk-no",no));top.appendChild(el("span","tk-top",p.topic));var st=el("span","tk-st");top.appendChild(st);
+    var sub=el("div","tkrow-s");
+    row.appendChild(top);row.appendChild(sub);
     var thr=el("div","cthr");
     var msg=el("div");msg.style.cssText="margin-top:6px;font-size:13px;min-height:16px;color:var(--mut)";
-    var reg={q:q,admin:true,box:thr,st:st,msgs:by[String(q.id)]||[],msg:msg,first:true};
-    var comp=composer(reg);
-    var row=el("div");row.style.cssText="display:flex;gap:8px;margin-top:8px";
+    var reg={q:q,admin:true,box:thr,st:st,sub:sub,msgs:by[String(q.id)]||[],msg:msg,first:true,no:no,topic:p.topic};
+    composer(reg);
     var cbtn=el("button","btn");cbtn.style.cssText="width:auto;margin:0;padding:8px 14px;background:var(--panel);color:var(--tx);border:1px solid var(--line);font-size:13px";reg.cbtn=cbtn;
     cbtn.onclick=async function(){
       var closing=reg.q.status!=="closed";cbtn.disabled=true;
@@ -2369,14 +2386,36 @@ async function loadAdmin(silent){
       cbtn.disabled=false;
       if(u.error||!u.data||!u.data.length){msg.textContent="Durum değişmedi: "+(u.error?u.error.message:"yetki yok")+" (destek-sohbet.sql çalıştırıldı mı?)";return}
       reg.q.status=closing?"closed":"open";draw(reg);
-      if(closing&&!showClosed){setTimeout(function(){c.remove();regs=regs.filter(function(x){return x!==reg});if(!list.querySelector(".cthr"))loadAdmin()},600)}
+      if(closing&&!showClosed){closeFull();loadAdmin()}
     };
     var del=el("button","danger","Sil");del.style.cssText="width:auto;margin:0;padding:8px 14px;font-size:13px";
-    del.onclick=async function(){if(!confirm("Bu talep ve mesajları silinsin mi?"))return;del.disabled=true;await db.from("requests").delete().eq("id",q.id);c.remove();regs=regs.filter(function(x){return x!==reg})};
-    row.appendChild(cbtn);row.appendChild(del);
-    [h,thr,comp,msg,row].forEach(function(x){c.appendChild(x)});list.appendChild(c);
-    regs.push(reg);draw(reg);
+    del.onclick=async function(){if(!confirm("Bu talep ve mesajları silinsin mi?"))return;del.disabled=true;await db.from("requests").delete().eq("id",q.id);closeFull();regs=regs.filter(function(x){return x!==reg});loadAdmin()};
+    reg.del=del;
+    row.onclick=function(){openFull(reg)};
+    list.appendChild(row);regs.push(reg);draw(reg);
   });
+}
+/* tam ekran sohbet (admin) */
+var fullEl=null,fullReg=null;
+function ensureFull(){
+  if(fullEl)return fullEl;
+  fullEl=el("div");fullEl.id="tkFull";document.body.appendChild(fullEl);return fullEl;
+}
+function closeFull(){if(fullEl){fullEl.classList.remove("on");fullEl.textContent=""}fullReg=null;document.documentElement.style.overflow=""}
+function openFull(reg){
+  var f=ensureFull();f.textContent="";fullReg=reg;
+  var hd=el("div","tkf-h");
+  var back=el("button","tkf-b","‹ Geri");back.onclick=closeFull;
+  var tt=el("div","tkf-t");tt.appendChild(el("b",null,"Bilet "+reg.no));tt.appendChild(el("small",null,reg.topic));
+  reg.st2=el("span","tk-st");
+  hd.appendChild(back);hd.appendChild(tt);hd.appendChild(reg.st2);
+  reg.box.classList.add("full");
+  var foot=el("div","tkf-f");
+  foot.appendChild(reg.inp);foot.appendChild(reg.msg);
+  var br=el("div");br.style.cssText="display:flex;gap:8px;margin-top:8px";br.appendChild(reg.cbtn);br.appendChild(reg.del);foot.appendChild(br);
+  f.appendChild(hd);f.appendChild(reg.box);f.appendChild(foot);
+  f.classList.add("on");document.documentElement.style.overflow="hidden";
+  reg.first=true;draw(reg);
 }
 function shAdmin(){var a=window._as===true;if(card)card.style.display=a?"":"none";if(a)loadAdmin()}
 var o=window.adminUI;window.adminUI=function(){var r=typeof o==="function"?o.apply(this,arguments):undefined;shAdmin();return r};
